@@ -124,17 +124,17 @@ details.cat2{margin-bottom:12px}
 .wsn{padding:12px 12px 8px;margin-bottom:10px}
 </style>
 <style>
-/* 백업·기기 간 공유 창: 항상 보이는 닫기 버튼 */
-#bk .ddb{padding-bottom:0}
-#bk .bkbar{position:sticky;bottom:0;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 28%);z-index:2}
-#bk .bkbar button{width:100%;min-height:48px;font-size:15px;font-weight:700}
-#bk .ddh .sm{min-width:64px}
-</style>
-<style>
 /* 백업·운동 설정 창: 실제 보이는 화면 높이 안에서만 커지도록 제한 (위쪽 X 버튼이 항상 보임) */
 #bk,#ex{max-height:var(--sheet-h,calc(100dvh - 56px))}
 #bk .dd,#ex .dd{max-height:var(--sheet-h,calc(100dvh - 56px))}
 #bk .ddh .sm{min-width:44px}
+</style>
+<style>
+/* 자동 저장 표시: 평소(켜짐)도 초록색으로, 저장 직후는 더 진한 초록 + 체크 */
+.svst{background:#eaf7f1;color:var(--ok);box-shadow:inset 0 0 0 1px rgba(0,122,90,.25)}
+.svst::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(0,122,90,.18);animation:none}
+.svst.on{background:#cdeedd;box-shadow:inset 0 0 0 1px rgba(0,122,90,.45)}
+.svst.on::before{display:none}
 </style>
 </head><body>
 <header class="top"><button class="logo" onclick="tab='home';R();scrollTo(0,0)" aria-label="첫 화면으로 이동">MY BALANCE</button><span class="ics" id="ics"></span></header>
@@ -171,7 +171,15 @@ const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
 const addD=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
 const md=d=>(d.getMonth()+1)+'.'+d.getDate();
-const wk=k=>W[k]||(W[k]={items:[],cond:defC(),msgs:[]});
+const wk=k=>{const w=W[k]||(W[k]={items:[],cond:defC(),msgs:[]});if(w.cond&&!w.cond.plan&&w.items.length)seedPlan(w);return w};
+function seedPlan(w){const its=w.items.filter(i=>i&&typeof i=='object'&&isEx(i));if(!its.length)return;const P={init:1,pt:{},wt:[],pil:{},yoga:{},cd:{}},d0=S.ptd||{};
+ its.forEach(i=>{const d=+i.day;if(!(d>=0&&d<=6))return;
+  if(i.type=='pt')P.pt[d]={time:TRE.test(i.time||'')?i.time:(d0.time||'18:00'),part:PTPARTS.includes(i.part)?i.part:(d0.part||'하체'),min:Math.round(durOf(i)*60)||d0.min||60};
+  else if(i.type=='weight'){if(!P.wt.includes(d))P.wt.push(d)}
+  else if(i.type=='pilates')P.pil[d]=TRE.test(i.time||'')?snap30(i.time):pilDef(d);
+  else if(i.type=='flying'||i.type=='yoga'){const y=S.yoga.find(z=>z.day==d&&z.name==i.memo)||S.yoga.find(z=>z.day==d&&z.time==i.time);if(y)P.yoga[d]=y.id}
+  else if(i.type=='cardio'){const k=Object.keys(S.cardio).find(q=>S.cardio[q].name==i.part);if(k)(P.cd[d]=P.cd[d]||[]).push({k,min:Math.min(240,Math.max(5,Math.round(+i.min)||30))})}});
+ w.cond.plan=P}
 /* ---------- 규칙 기반 자동 생성 ---------- */
 const sh=(c,d)=>(c.ds&&c.ds[d])||c.shift;
 const pad=n=>String(n).padStart(2,'0');
@@ -191,8 +199,8 @@ function plan(c){const P=c.plan=(c.plan&&typeof c.plan=='object')?c.plan:{},okd=
  if(Array.isArray(P.cd)){const o={};P.cd.forEach(x=>{if(x.k&&okd(x.day))(o[x.k]=o[x.k]||[]).push(+x.day)});P.cd=o}
  if(P.fly||P.yg){const o={};[...(P.fly||[]),...(P.yg||[])].forEach(v=>{if(okd(v)){const y=yDef(+v);if(y)o[+v]=y.id}});P.yoga=Object.assign(o,P.yoga||{});delete P.fly;delete P.yg}
  if(!P.init){P.init=1;
-  if(!P.pt||typeof P.pt!='object'||Array.isArray(P.pt)){P.pt={};S.pt.forEach(t=>{if(t.day!==''&&okd(t.day))P.pt[+t.day]={time:t.time,part:t.part,min:+t.min||60}})}
-  if(!P.yoga||typeof P.yoga!='object'){P.yoga={};[1,3].forEach(d=>{const y=yDef(d);if(y)P.yoga[d]=y.id})}}
+  if(!P.pt||typeof P.pt!='object'||Array.isArray(P.pt)){P.pt={}}
+  if(!P.yoga||typeof P.yoga!='object'){P.yoga={}}}
  P.pt=(P.pt&&typeof P.pt=='object'&&!Array.isArray(P.pt))?P.pt:{};
  P.yoga=(P.yoga&&typeof P.yoga=='object'&&!Array.isArray(P.yoga))?P.yoga:{};
  P.cd=(P.cd&&typeof P.cd=='object'&&!Array.isArray(P.cd))?P.cd:{};
@@ -254,7 +262,7 @@ function generate(k,full){const w=wk(k),_pl=plan(w.cond),pd=[...new Set(w.items.
   M.push(`고정한 일정 ${pk.length}개는 그대로 유지했어요.`)}
  const ku=keep.filter(o=>o.u).length;if(ku)M.push(`직접 수정·추가하신 일정 ${ku}개는 그대로 유지했어요.`);
  if(del.length)M.push('이전에 삭제하신 일정('+del.map(x=>D[x.day]+' '+T[x.type][0]).join(', ')+')은 다시 만들지 않았어요. 되돌리려면 "처음부터 새로 생성"을 누르세요.');
- w.items=[...keep,...gi];w.msgs=M;ppFix(w,M);S.pt=Object.keys(w.cond.plan.pt).map(d=>{const p=w.cond.plan.pt[d];return{day:+d,time:TRE.test(p.time)?p.time:'18:00',part:PTPARTS.includes(p.part)?p.part:'하체',min:[30,45,60,90,120].includes(+p.min)?+p.min:60}});save()}
+ w.items=[...keep,...gi];w.msgs=M;ppFix(w,M);save()}
 /* ---------- 화면 ---------- */
 const TABS=[['month','월간 달력'],['set','운동 설정'],['yoga','요가 시간표'],['log','운동 기록']];
 function R(){document.getElementById('tabs').innerHTML=TABS.filter(t=>t[0]!='yoga').map(t=>`<button class="${(tab==t[0]||(tab=='yoga'&&t[0]=='set'))?'on':''}" onclick="tab='${t[0]}';R()">${t[1]}</button>`).join('');
@@ -372,7 +380,7 @@ function restTg(d){const c=wk(cur).cond;if(!Array.isArray(c.rest))c.rest=[];tg("
 function bzTg(d){const c=wk(cur).cond;bzInit(c);if(c.bz.some(x=>x.day==d))c.bz=c.bz.filter(x=>x.day!=d);else c.bz.push({day:d,txt:""});bzSync(c);save();R()}
 function bzDel(i){const c=wk(cur).cond;bzInit(c);c.bz.splice(i,1);bzSync(c);save();R()}
 function dayTg(g,d,k){const P=plan(wk(cur).cond),dropCd=()=>{if(!P.pt[d]&&!P.wt.includes(d))delete P.cd[d]};
- if(g=='pt'){if(P.pt[d])delete P.pt[d];else{const t=S.pt.find(x=>+x.day===d)||S.ptd;P.pt[d]={time:t?t.time:'18:00',part:t?t.part:'하체',min:t&&+t.min?+t.min:60}}dropCd()}
+ if(g=='pt'){if(P.pt[d])delete P.pt[d];else{const t=S.ptd;P.pt[d]={time:t?t.time:'18:00',part:t?t.part:'하체',min:t&&+t.min?+t.min:60}}dropCd()}
  else if(g=='yoga'){if(P.yoga[d]!=null)delete P.yoga[d];else{const y=yDef(d);if(!y)return toast('그 요일에는 요가 수업이 없어요');P.yoga[d]=y.id}}
  else if(g=='pil'){if(P.pil[d]!=null)delete P.pil[d];else P.pil[d]=pilDef(d)}
  else{const a=P[g],i=a.indexOf(d);i<0?a.push(d):a.splice(i,1);if(g=='wt')dropCd()}
@@ -1104,7 +1112,7 @@ let XE='base';
 function sheetFit(){const v=window.visualViewport,h=Math.round((v&&v.height)||window.innerHeight||600),px=Math.max(260,h-56)+'px';['bk','ex'].forEach(id=>{const d=document.getElementById(id);if(d)d.style.setProperty('--sheet-h',px)})}
 function xBk(){sheetFit();xBkR();const d=Q('bk');if(!d.open)d.showModal()}
 function bkClose(){Q('bk').close();tab='home';R();scrollTo(0,0)}
-function xBkR(){Q('bk').innerHTML=`<div class="dd"><div class="ddh"><b>백업 · 기기 간 공유</b><button class="sm" onclick="bkClose()" aria-label="닫고 홈 화면으로 이동">✕</button></div><div class="ddb">${dataCard()}${wgCard()}<div class="bkbar"><button class="pri" onclick="bkClose()">창 닫기 · 홈으로</button></div></div></div>`}
+function xBkR(){Q('bk').innerHTML=`<div class="dd"><div class="ddh"><b>백업 · 기기 간 공유</b><button class="sm" onclick="bkClose()" aria-label="닫고 홈 화면으로 이동">✕</button></div><div class="ddb">${dataCard()}${wgCard()}</div></div>`}
 function xEx(t){sheetFit();XE=t||XE;if(!Q('ex').open)svAt=0;xExR();const d=Q('ex');if(!d.open)d.showModal()}
 function xExR(){const d=Q('ex'),o=d.querySelector('.ddb'),sc=o?o.scrollTop:0;d.innerHTML=`<div class="dd"><div class="ddh"><b>운동 설정</b>${svChip()}<button class="sm" onclick="Q('ex').close()" aria-label="닫기">✕</button></div><div class="ddb"><div class="pk" style="margin-bottom:12px">${[['base','운동 기본값'],['yoga','요가 시간표']].map(z=>`<button class="${XE==z[0]?'on':''}" onclick="XE='${z[0]}';xExR()">${z[1]}</button>`).join('')}</div>${XE=='yoga'?vYoga():setCats()}</div></div>`;d.querySelector('.ddb').scrollTop=sc}
 function xGen(){tab='set';R();scrollTo(0,0)}
