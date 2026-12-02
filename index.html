@@ -196,6 +196,66 @@ details.cat2{margin-bottom:12px}
 .h2m b{font-size:17px;margin-top:8px;color:#222}
 .h2m span{font-size:13px;color:var(--mut)}
 </style>
+<style>
+/* 일정 수정 시트: 선택 블록 */
+.sh .pk{gap:6px}
+.sh .pk button{min-height:40px;padding:6px 8px;font-size:14px;font-weight:600;border-radius:10px;border:0;box-shadow:none;min-width:64px}
+.sh .pk.big button{min-height:52px;font-size:16px}
+.sh .pk button small{font-size:11px;margin-top:2px}
+.sh .pk button.on{background:var(--lav-d);color:#222;font-weight:700;border:0;box-shadow:none}
+.sh .pk:has(button.on) button:not(.on){background:#f3f3f3!important;color:#999;opacity:.5}
+.sh .xl{margin:16px 0 6px;font-size:15px}
+.sh .xs{margin:10px 0 4px;font-size:12px}
+.sh .xtm input{min-height:44px;font-size:17px}
+.h2c .rp{background:#f4f4f4;color:#b8b8b8}
+.h2c .rp.on{font-weight:700}
+</style>
+<style>
+/* 일정 종류 한 줄 */
+.sh .pk.big{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sh .pk.big button{min-height:46px;padding:6px 4px;font-size:15px;letter-spacing:0;white-space:nowrap}
+/* 운동 종류별 기록 */
+.msm-l.lgt{gap:6px}
+.lgb{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:4px 10px;border-radius:999px;background:#f4f4f4;box-shadow:none;font-size:12px;font-weight:500;color:var(--mut)}
+.lgb.on{background:var(--lav-d);color:#222;font-weight:700}
+.tlh{margin:12px 0 0;font-size:12px;text-align:center}
+.tlog{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;padding-top:12px}
+.msm-g+.tlh,.msm-g+.tlog{margin-top:12px}
+.tlt{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.tlt b{font-size:15px}.tlt span{font-size:12px;color:var(--mut)}
+.tlog ul{list-style:none;margin:0;padding:0}
+.tlog li button{display:flex;align-items:center;gap:12px;width:100%;min-height:0;padding:9px 2px;background:none;box-shadow:none;border-bottom:1px solid #f0f0f0;border-radius:0;text-align:left;font-weight:400}
+.tlog li:last-child button{border-bottom:0}
+.tld{flex:none;width:68px;font-size:13px;font-weight:700;color:#444}
+.tli{flex:1;min-width:0}.tli b{display:block;font-size:14px;font-weight:600;color:#222}.tli small{display:block;font-size:12px;color:var(--mut)}
+</style>
+<style>
+.cal2 button.c2.ty{font-weight:700}
+.cal2 button.c2.ty.a1{color:#222}
+.cal2 button.c2.ty.a2{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.5)}
+#mcal{scroll-margin-top:8px}
+#mcal .msm-l.lgt{justify-content:flex-start;margin:6px 0 0}
+#mcal .tlog{margin-top:10px}
+#mcal .tlh{text-align:left;margin:8px 0 0}
+</style>
+<style>
+.mcn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.mcn .mct{text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
+.mcn .mct b{font-size:16px;font-weight:700}
+.mcn .mct span{font-size:12px;color:var(--mut)}
+.mcn button{width:32px;min-height:32px;height:32px;padding:0;border-radius:8px;background:#f4f4f4;color:#222;font-size:13px;box-shadow:none;flex:none}
+</style>
+<style>
+.xro{flex:none;width:22px;text-align:center;font-weight:800;color:#2e9b5f}
+</style>
+<style>
+.xl0.ro{gap:6px}
+.xl0.ro .xr{min-height:0;padding:5px 10px 5px 10px;border-radius:10px;border-left-width:4px;gap:8px}
+.xl0.ro .xi{padding:1px 0}
+.xl0.ro .xi b{font-size:14px;font-weight:600}
+.xl0.ro .xi small{font-size:12px}
+.xl0.ro .xro{width:16px;font-size:13px}
+</style>
 </head><body>
 <header class="top"><button class="logo" onclick="tab='home';R();scrollTo(0,0)" aria-label="첫 화면으로 이동">MY BALANCE</button><span class="ics" id="ics"></span></header>
 <main class="wrap" id="main"></main>
@@ -561,7 +621,8 @@ function pcTog(id){UI.pc=UI.pc||{};const was=!!UI.pc[id];UI.pc={};if(!was)UI.pc[
 function cdTg(d){const P=plan(wk(cur).cond),a=P.cd[d];if(a&&a.length){if(a.length>1&&!confirm(D[d]+'요일 유산소 '+a.length+'개를 모두 지울까요?'))return;delete P.cd[d];save();R()}else cdAddDay(d)}
 function wsStat(w,r,fx){const b=balanceOf(w),m=w.msgs||[],k=b.notes.length+m.length;return `<div class="wsb"><span><b>운동 ${r.n}회</b> · 완료율 ${r.pct}%</span><button class="sm ghost" onclick="${fx?'unfixWeek()':'fixWeek()'}">${fx?'확정 해제':'이 주 일정 확정'}</button></div><details class="wsx"><summary>밸런스·안내 <span class="${k?'wk':'wo'}">${k?k+'건 확인':'이상 없음'}</span></summary>${balHtml(w)}${m.map(x=>`<p class="mut">· ${esc(x)}</p>`).join('')}</details>`}
 function wpHead(){return `<div class="wph"><h1 class="wpt">주간 운동 일정 설정</h1>${svChip()}</div>`}
-function vPlanForm(){const w=wk(cur),c=w.cond;c.ds=c.ds||{};c.pst=c.pst||{};c.pl=c.pl||[];const P=plan(c);bzInit(c);
+let WSNH='';
+function vPlanForm(top){const w=wk(cur),c=w.cond;c.ds=c.ds||{};c.pst=c.pst||{};c.pl=c.pl||[];const P=plan(c);bzInit(c);
  const sel=(f,o)=>`<select onchange="setC('${f}',this.value,1)">${o.map(v=>`<option ${c[f]==v?'selected':''}>${v}</option>`).join('')}</select>`;
  const ck=f=>D.map((x,i)=>`<label><input type="checkbox" ${c[f].includes(i)?'checked':''} onchange="tg('${f}',${i})">${x}</label>`).join('');
  const rg=`${md(parse(cur))} ~ ${md(parse(addD(cur,6)))}`;
@@ -591,12 +652,13 @@ function vPlanForm(){const w=wk(cur),c=w.cond;c.ds=c.ds||{};c.pst=c.pst||{};c.pl
   !ud.length?emp('PT·웨이트 요일을 먼저 선택하세요.'):(!ks.length?'<p class="mut" style="margin:0 0 10px">유산소 종류를 먼저 등록해 주세요.</p><button type="button" class="sm" onclick="xEx(\'base\')">운동 설정 열기 ›</button>':ud.map(d=>`<div class="slot"><div class="sl">${D[d]}요일 · ${[P.pt[d]?'PT':'',P.wt.includes(d)?'개인 웨이트':''].filter(Boolean).join(' + ')} 뒤에</div>${cdRows(d)}</div>`).join('')));
  h+=pc('yoga','#8f6fe0',PIC.yoga,'요가',sm(ygS),pill(yd,d=>`dayTg('yoga',${d},null)`,'요가 요일 선택',d=>!S.yoga.some(y=>y.day==d)),
   !S.yoga.length?'<p class="mut" style="margin:0 0 10px">요가 시간표에 등록된 수업이 없어요.</p><button type="button" class="sm" onclick="xEx(\'yoga\')">요가 시간표 열기 ›</button>':(yd.length?yd.map(d=>{const cl=S.yoga.filter(y=>y.day==d).sort((a,b)=>a.time.localeCompare(b.time));return `<div class="slot"><div class="sl">${D[d]}요일 수업</div><div class="f"><label style="grid-column:1/-1"><select onchange="planSet('yoga',${d},'id',this.value)">${cl.map(y=>`<option value="${y.id}" ${P.yoga[d]==y.id?'selected':''}>${esc(y.time)} ${esc(y.name)}</option>`).join('')}</select></label></div></div>`}).join(''):emp('요일을 먼저 선택하세요.')));
- h+=pc('rest','#8e8e8e',PIC.rest,'운동 안 하는 날',`<span class="ps">${rs.length||bzd.length?`휴식 ${rs.length}일 · 개인 일정 ${bzd.length}일`:'지정한 날 없음'}</span>`,`<div class="plb">휴식일</div>`+pill(rs,d=>`restTg(${d})`,'휴식일 요일 선택')+`<div class="plb">개인 일정</div>`+pill(bzd,d=>`bzTg(${d})`,'개인 일정 요일 선택'),
+ const h0=h;h='';h+=pc('rest','#8e8e8e',PIC.rest,'운동 안 하는 날',`<span class="ps">${rs.length||bzd.length?`휴식 ${rs.length}일 · 개인 일정 ${bzd.length}일`:'지정한 날 없음'}</span>`,`<div class="plb">휴식일</div>`+pill(rs,d=>`restTg(${d})`,'휴식일 요일 선택')+`<div class="plb">개인 일정</div>`+pill(bzd,d=>`bzTg(${d})`,'개인 일정 요일 선택'),
   bzd.length?bzd.map(d=>`<div class="slot"><div class="sl">${D[d]}요일 개인 일정</div><div class="f">${c.bz.map((x,i)=>x.day==d?`<label style="grid-column:1/-1"><input type="text" maxlength="40" placeholder="예: 가족 모임, 야근" value="${esc(x.txt||'')}" oninput="bzSet(${i},'txt',this.value,1)" aria-label="${D[d]}요일 개인 일정 내용"></label>`:'').join('')}</div></div>`).join('')+`<p class="mut" style="margin:10px 0 0">직접 고른 운동은 그대로 들어가요. 시간 있는 일정은 날짜 화면에서 추가해요.</p>`:emp('요일을 선택하면 내용을 적을 수 있어요.'));
+ const RSTH=h;h=h0;
  const ds=new Set([...pd,...wd,...pdl,...yd]),sess=pd.length+wd.length+pdl.length+yd.length+cda.length,CT=[['PT','#2f7d5b',pd],['개인 웨이트','#6fae85',wd],['필라테스','#f2a65a',pdl],['요가','#8f6fe0',yd],['유산소','#5ea3d8',cdd]];
- h+=`<div class="wsn"><div class="wh"><span class="wl">${PIC.cal}${cur==key(mon(new Date()))?'이번 주':'이 주'} 운동 현황</span><span class="wn">${ds.size}일 · ${sess}회 예정</span></div><div class="wsg">${D.map((x,d)=>{const t=CT.filter(z=>z[2].includes(d));return `<div title="${x}요일 ${t.length?t.map(z=>z[0]).join(', '):'운동 없음'}"><b>${x}</b><span class="dts">${(t.length?t.map(z=>z[1]):['#d4d4d4']).map(k=>`<i style="--c:${k}"></i>`).join('')}</span></div>`}).join('')}</div></div>`;
+ WSNH=`<div class="wsn"><div class="wh"><span class="wl">${PIC.cal}${cur==key(mon(new Date()))?'이번 주':'이 주'} 운동 현황</span><span class="wn">${ds.size}일 · ${sess}회 예정</span></div><div class="wsg">${D.map((x,d)=>{const t=CT.filter(z=>z[2].includes(d));return `<div title="${x}요일 ${t.length?t.map(z=>z[0]).join(', '):'운동 없음'}"><b>${x}</b><span class="dts">${(t.length?t.map(z=>z[1]):['#d4d4d4']).map(k=>`<i style="--c:${k}"></i>`).join('')}</span></div>`}).join('')}</div></div>`;if(!top)h+=WSNH;
  h+=`<div class="wgen"><button class="pri" onclick="genNow(false)">일정 생성</button><div class="row"><button onclick="regenAll()">전체 재생성</button><button class="ghost" onclick="genNow(true)">처음부터 새로 생성</button></div><p class="mut">요일을 정한 뒤 “일정 생성”을 누르면 달력에 반영돼요.</p><details class="wsx"><summary>생성 방식 설명</summary><p class="mut">“일정 생성”은 직접 수정·추가·삭제한 일정과 완료 기록을 유지해요. “전체 재생성”은 고정·완료한 일정만 남기고 휴식일 조건에 맞춰 다시 만들어요. “처음부터 새로 생성”은 고정한 일정만 남기고 모두 지우고 다시 만들어요.</p></details></div>`;
- return h}
+ return RSTH+h}
 function exp(){const b=new Blob([JSON.stringify({S,W},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-balance-'+key(new Date())+'.json';a.click()}
 function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.S||!o.W)throw 0;S=o.S;W=o.W;normS();save();R();toast('가져오기 완료')}catch(e){toast('올바른 파일이 아니에요')}};r.readAsText(f)}
 function rst(){if(!confirm('모든 데이터를 삭제하고 기본값으로 되돌릴까요?'))return;localStorage.removeItem(K);S=defS();normS();W={};cur=key(mon(new Date()));msel=key(new Date());mc=new Date(new Date().getFullYear(),new Date().getMonth(),1);generate(cur);R();toast('초기화했어요')}
@@ -617,7 +679,7 @@ function yUp(id,f,v){S.yoga.find(y=>y.id==id)[f]=v;save();R()}
 function yDel(id){S.yoga=S.yoga.filter(y=>y.id!=id);save();R()}
 /* 기록 */
 /* ===== 연간 운동량: 월별 누적 막대 그래프 ===== */
-let LY=new Date().getFullYear(),LM=null;
+let LY=new Date().getFullYear(),LM=null,LGT=null;
 const YC={pt:'#2f7d5b',weight:'#8fbf9f',pilates:'#f2a65a',flying:'#8f6fe0',yoga:'#e48bc0',cardio:'#5ea3d8'};
 function yearData(y){const M=Array.from({length:12},()=>({done:{},dn:0,plan:0,min:0,ds:new Set()}));
  Object.keys(W).forEach(wk=>{const its=W[wk]&&W[wk].items;if(!its)return;its.forEach(i=>{if(!SH[i.type]||i.status=='rest')return;const d=parse(addD(wk,i.day));if(d.getFullYear()!=y)return;const m=M[d.getMonth()];m.plan++;if(i.status=='done'){m.ds.add(d.getDate());m.done[i.type]=(m.done[i.type]||0)+1;m.dn++;if(i.type=='cardio')m.min+=+i.min||0}})});return M}
@@ -650,6 +712,7 @@ const dayItems=k=>{const d=parse(k),w=W[key(mon(d))];return w?w.items.filter(i=>
 function mnav(n){mc=new Date(mc.getFullYear(),mc.getMonth()+n,1);R()}
 function mtoday(){const t=new Date();mc=new Date(t.getFullYear(),t.getMonth(),1);msel=key(t);cur=key(mon(t));R()}
 function pickDay(k){msel=k;cur=key(mon(parse(k)));R();dayItems(k).length?openCk():openDay()}
+function logPop(k){msel=k;cur=key(mon(parse(k)));X={k,mode:'list',ro:1};xRender();const d=Q('sh');if(!d.open)d.showModal()}
 function logGo(k){msel=k;cur=k;const d=parse(k);mc=new Date(d.getFullYear(),d.getMonth(),1);tab='month';R();openDay()}
 /* ===== 월간 기록: 세로형 막대 그래프 ===== */
 const MCL={pt:'PT',weight:'개인운동',pilates:'필라테스',flying:'플라잉',yoga:'요가',cardio:'유산소'};
@@ -1041,11 +1104,12 @@ const hRows=k=>W[key(mon(parse(k)))]?xRows(k):[];
 function hDay(k){const w=W[key(mon(parse(k)))];if(!w)return [];const r=xRows(k).slice(),x=null;return r.sort((p,q)=>p.s-q.s)}
 function hDone(id,wkk){cur=wkk||key(mon(new Date()));toggleDone(id)}
 function hOpen(id,dk){const k=dk||key(new Date());xOpen(k);if(id)xEdit(id);else xNew()}
+const TCOL={weight:'#4f8a3f',pt:'#3b7a2f',pilates:'#d4691f',flying:'#7a4fd0',yoga:'#b0489c',cardio:'#8b6b3d',personal:'#a68a10',rest:'#9a9a9a'};
 function hWeek(){const t=new Date(),td=key(t),sk=hsel(),w0=hwk(),thisW=w0==key(mon(t)),a=parse(w0),e=parse(addD(w0,6)),wd=W[w0],rt=wd?weekRate(wd):{n:0,dn:0},
  exd=wd?new Set(wd.items.filter(i=>isEx(i)&&i.status=='done').map(i=>i.day)).size:0,rec=7-exd,p2=n=>String(n).padStart(2,'0'),rg=d=>p2(d.getMonth()+1)+'. '+p2(d.getDate()),
  HL={pt:'PT',weight:'웨이트',pilates:'필라',flying:'요가',yoga:'요가',cardio:'유산소',personal:'개인',rest:'휴식'};
  const cells=[0,1,2,3,4,5,6].map(d=>{const k=addD(w0,d),dt=parse(k),rw=hDay(k),oth=rw.filter(r=>r.t!='rest'),rep=rw.find(r=>r.it&&isEx(r.it))||oth[0]||rw[0],more=rep&&rep.t!='rest'?oth.length-1:0,lb=rep?(rep.it&&rep.it.status=='done'?'✓ ':'')+(HL[rep.t]||'')+(more>0?' +'+more:''):'';
-  return `<button type="button" class="h2c${k==td?' today':''}${k==sk?' sel':''}" aria-pressed="${k==sk}" aria-label="${dt.getMonth()+1}월 ${dt.getDate()}일 ${D[d]}요일, ${oth.length?'일정 '+oth.length+'건':rw.length?'휴식':'일정 없음'}${k==td?', 오늘':''}" onclick="hwSel('${k}')"><span class="wd">${D[d]}</span><span class="dn">${dt.getDate()}</span><span class="rp"${rep?` style="background:${T[rep.t][1]}"`:''}>${rep?esc(lb):'&nbsp;'}</span></button>`}).join('');
+  return `<button type="button" class="h2c${k==td?' today':''}${k==sk?' sel':''}" aria-pressed="${k==sk}" aria-label="${dt.getMonth()+1}월 ${dt.getDate()}일 ${D[d]}요일, ${oth.length?'일정 '+oth.length+'건':rw.length?'휴식':'일정 없음'}${k==td?', 오늘':''}" onclick="hwSel('${k}')"><span class="wd">${D[d]}</span><span class="dn">${dt.getDate()}</span><span class="rp${rep&&(rep.it&&rep.it.status=='done'||rep.t=='personal')?' on':''}"${rep&&(rep.it&&rep.it.status=='done'||rep.t=='personal')?` style="background:${T[rep.t][1]};color:${TCOL[rep.t]||'#555'}"`:''}>${rep?esc(lb):'&nbsp;'}</span></button>`}).join('');
  const sd=parse(sk),sdi=(sd.getDay()+6)%7,rows=hDay(sk),
  sub=i=>i&&i.type!='rest'&&i.type!='personal'?[i.place,i.part].filter(Boolean).join(' · '):'';
  const list=rows.length?`<ul>${rows.map(r=>{const i=r.it,ex=i&&isEx(i);return `<li class="${i&&i.status=='done'?'dn':''}">${ex?`<label class="xk"><input type="checkbox" ${i.status=='done'?'checked':''} onchange="hDone('${i.id}','${w0}')" aria-label="${esc(r.n)} 완료"></label>`:''}<div class="h2i" role="button" tabindex="0" onclick="hOpen('${r.id}','${sk}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hOpen('${r.id}','${sk}')}"><b>${i&&i.pin?'📌 ':''}${esc(r.n)}${i&&i.status=='done'?'<span class="h2ok">✓ 완료</span>':''}</b>${sub(i)?`<small>${esc(sub(i))}</small>`:''}</div><span class="h2tm">${esc(r.tm)}</span></li>`}).join('')}</ul>`:'<p class="h2e">이 날은 등록된 일정이 없어요.</p>';
@@ -1071,22 +1135,35 @@ function mDonut(a,tot,ctr,sub){const R=15.915;let off=25,h=`<svg class="msm-d" v
  if(tot)a.forEach(x=>{if(!x.v)return;const p=x.v/tot*100;h+=`<circle cx="21" cy="21" r="${R}" fill="none" stroke="${x.c}" stroke-width="5.5" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/>`;off-=p});
  return h+`<text x="21" y="${sub?20.5:23.5}" text-anchor="middle" font-size="7.5" font-weight="700">${esc(ctr)}</text>${sub?`<text x="21" y="27" text-anchor="middle" font-size="3.8" style="fill:var(--mut)">${esc(sub)}</text>`:''}</svg>`}
 function mLeg(a){return `<ul class="msm-l">${a.map(x=>`<li><i style="background:${x.c}"></i>${esc(x.l)} ${x.v}</li>`).join('')}</ul>`}
+function mLegT(a){return `<ul class="msm-l lgt">${a.map(x=>`<li><button type="button" class="lgb${LGT==x.k?' on':''}" aria-pressed="${LGT==x.k}" onclick="lgSel('${x.k}')"><i style="background:${x.c}"></i>${esc(x.l)} ${x.v}</button></li>`).join('')}</ul>`}
+function mcNav(n){const y=window.scrollY;mnav(n);window.scrollTo(0,y)}
+function lgSel(t){const y=window.scrollY;LGT=LGT==t?null:t;R();window.scrollTo(0,y)}
+function typeLog(y,m,TL){if(!LGT)return `<p class="mut tlh">운동 종류를 누르면 그 운동의 기록을 볼 수 있어요.</p>`;
+ const n=new Date(y,m+1,0).getDate(),rows=[];let mins=0;
+ for(let d=1;d<=n;d++){const k=key(new Date(y,m,d));dayItems(k).filter(i=>i.status=='done'&&i.type==LGT).forEach(i=>{rows.push({k,d,i});if(i.time)mins+=Math.round(durOf(i)*60)})}
+ const dur=mins?` · 총 ${mins>=60?Math.floor(mins/60)+'시간 ':''}${mins%60?mins%60+'분':''}`:'';
+ return `<div class="tlog"><div class="tlt"><b>${esc(TL[LGT]||tn(LGT))} 기록</b><span>${rows.length}회${dur}</span></div>${rows.length?`<ul>${rows.map(r=>{const w=D[(new Date(y,m,r.d).getDay()+6)%7];return `<li><button type="button" onclick="logPop('${r.k}')"><span class="tld">${m+1}/${r.d} (${w})</span><span class="tli"><b>${esc(ckName(r.i))}</b><small>${esc([r.i.time?ckTime(r.i):'',r.i.place].filter(Boolean).join(' · '))}</small></span></button></li>`}).join('')}</ul>`:'<p class="mut" style="margin:8px 0 0">이 달에는 이 운동의 완료 기록이 없어요.</p>'}</div>`}
 function monthSummary(y,m,s0){const s=s0||mSum(y,m),WC=['#ff385c','#222222','#8a8a8a','#ffa3b3','#c9c9c9','#5c5c5c'],
  wk=s.wd.map((v,i)=>({l:(i+1)+'주차',v,c:WC[i%WC.length]})),wt=s.days,
  TL={pt:'PT',weight:'개인 웨이트',pilates:'필라테스',flying:'플라잉',yoga:'요가',cardio:'유산소'},
- ty=Object.keys(TL).filter(t=>s.tc[t]).map(t=>({l:TL[t],v:s.tc[t],c:YC[t]})),tt=ty.reduce((a,x)=>a+x.v,0);
+ ty=Object.keys(TL).filter(t=>s.tc[t]).map(t=>({k:t,l:TL[t],v:s.tc[t],c:YC[t]})),tt=ty.reduce((a,x)=>a+x.v,0);
  return `<div class="card msm"><div class="msm-h"><b>이달의 운동 요약</b><span>${y}년 ${m+1}월 · 완료 기록 기준</span></div>
 <div class="msm-k"><div><small>총 운동한 날</small><b>${s.days}<em>일</em></b><span>${s.el?s.el+'일 중':'아직 시작 전'}</span></div><div><small>주 평균 운동 횟수</small><b>${s.avg.toFixed(1)}<em>회</em></b><span>운동한 날 기준</span></div></div>
 <div class="msm-g"><div class="msm-c"><b>주차별 운동 비율</b>${mDonut(wk,wt,wt?wt+'일':'-','')}${wt?mLeg(wk):'<span class="mut">기록 없음</span>'}</div><div class="msm-c"><b>운동 종류별 횟수</b>${mDonut(ty,tt,tt?tt+'회':'-',tt?'합계':'')}${tt?mLeg(ty):'<span class="mut">기록 없음</span>'}</div></div></div>`}
-function monthCal(y,m,s){const f=(new Date(y,m,1).getDay()+6)%7,n=s.n,tk=key(new Date());let h=D.map(x=>`<div class="cwd">${x}</div>`).join('')+'<div></div>'.repeat(f);
- for(let d=1;d<=n;d++){const k=key(new Date(y,m,d)),c=s.dc[d],t=k==tk?' td':'';h+=c?`<button type="button" class="c2 l${c>1?2:1}${t}" onclick="logGo('${k}')" aria-label="${m+1}월 ${d}일 운동 ${c}회, 상세 기록 보기">${d}</button>`:`<div class="c2${t}" aria-label="${m+1}월 ${d}일 운동 없음">${d}</div>`}
- return `<div class="card msm"><div class="msm-h"><b>${m+1}월 운동 기록</b><span>운동한 날 ${s.days}일</span></div><p class="mut" style="margin:0 0 10px">색이 칠해진 날짜를 누르면 그날의 상세 기록으로 이동해요.</p><div class="cal2" role="grid" aria-label="${m+1}월 운동 달력">${h}</div><ul class="msm-l"><li><i style="background:#ffd1da"></i>1회</li><li><i style="background:#ff385c"></i>2회 이상</li><li><i style="box-shadow:inset 0 0 0 2px #222"></i>오늘</li></ul></div>`}
+const MTL={pt:'PT',weight:'개인 웨이트',pilates:'필라테스',flying:'플라잉',yoga:'요가',cardio:'유산소'};
+function monthCal(y,m,s){const f=(new Date(y,m,1).getDay()+6)%7,n=s.n,tk=key(new Date()),ty=Object.keys(MTL).filter(t=>s.tc[t]).map(t=>({k:t,l:MTL[t],v:s.tc[t],c:YC[t]}));let h=D.map(x=>`<div class="cwd">${x}</div>`).join('')+'<div></div>'.repeat(f);
+ for(let d=1;d<=n;d++){const k=key(new Date(y,m,d)),c=s.dc[d],t=k==tk?' td':'';
+  if(!LGT){h+=c?`<button type="button" class="c2 l${c>1?2:1}${t}" onclick="logPop('${k}')" aria-label="${m+1}월 ${d}일 운동 ${c}회, 상세 기록 보기">${d}</button>`:`<div class="c2${t}" aria-label="${m+1}월 ${d}일 운동 없음">${d}</div>`;continue}
+  const q=c?dayItems(k).filter(i=>i.status=='done'&&i.type==LGT).length:0;
+  h+=q?`<button type="button" class="c2 ty a${q>1?2:1}${t}" style="background:${q>1?YC[LGT]:`color-mix(in srgb,${YC[LGT]} 35%,#fff)`}" onclick="logPop('${k}')" aria-label="${m+1}월 ${d}일 ${MTL[LGT]} ${q}회, 상세 기록 보기">${d}</button>`:`<div class="c2${t}" aria-label="${m+1}월 ${d}일 ${MTL[LGT]} 없음">${d}</div>`}
+ const lg=LGT?`<li><i style="background:color-mix(in srgb,${YC[LGT]} 35%,#fff)"></i>${MTL[LGT]} 1회</li><li><i style="background:${YC[LGT]}"></i>2회 이상</li>`:`<li><i style="background:#ffd1da"></i>1회</li><li><i style="background:#ff385c"></i>2회 이상</li>`;
+ return `<div class="card msm" id="mcal"><div class="mcn"><button type="button" onclick="mcNav(-1)" aria-label="이전 달">◀</button><div class="mct"><b>${y}년 ${m+1}월 운동 기록</b><span>운동한 날 ${s.days}일</span></div><button type="button" onclick="mcNav(1)" aria-label="다음 달">▶</button></div>${ty.length?mLegT(ty)+typeLog(y,m,MTL):''}<p class="mut" style="margin:10px 0 10px">${LGT?'선택한 운동을 한 날만 색으로 보여요. 진할수록 그날 횟수가 많아요.':'색이 칠해진 날짜를 누르면 그날의 상세 기록으로 이동해요.'}</p><div class="cal2" role="grid" aria-label="${m+1}월 운동 달력">${h}</div><ul class="msm-l">${lg}<li><i style="box-shadow:inset 0 0 0 2px #222"></i>오늘</li></ul></div>`}
 function yrGo(i){mc=new Date(LY,i,1);R();window.scrollTo(0,0)}
 function yearBars(){const M=yearData(LY),vs=M.map(x=>x.ds.size),tot=vs.reduce((a,b)=>a+b,0),act=vs.filter(Boolean).length,mx=Math.max(1,...vs),now=new Date(),cm=now.getFullYear()==LY?now.getMonth():-1,sm=mc.getFullYear()==LY?mc.getMonth():-1,H=80;
  return `<div class="card msm"><div class="bar" style="margin-bottom:8px"><button onclick="lyNav(-1)" aria-label="이전 해">◀</button><b>${LY}년 연간 기록</b><button onclick="lyNav(1)" aria-label="다음 해">▶</button></div>`+(tot?`<p class="mut" style="margin:0;text-align:center">총 <b style="color:var(--primary)">${tot}일</b> 운동 · 월평균 ${(tot/act).toFixed(1)}일</p><div class="yr2" role="list">${vs.map((v,i)=>`<div class="ym2${i==cm?' cur':''}${i==sm?' sel':''}" role="listitem" tabindex="0" onclick="yrGo(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();yrGo(${i})}" aria-label="${i+1}월 ${v}일 운동"><span class="v">${v||''}</span><div class="bw"><div class="b${v?'':' z'}" style="height:${v?Math.max(3,Math.round(v/mx*H)):2}px"></div></div><span class="l">${i+1}월</span></div>`).join('')}</div><p class="mut" style="margin:10px 0 0;font-size:12px">월별로 운동한 날 수예요. 막대를 누르면 그 달 기록을 위에서 볼 수 있어요.</p>`:`<p class="mut" style="margin:12px 0 0;text-align:center">${LY}년에는 아직 운동 기록이 없어요.</p>`)+`</div>`}
 function vLogP(){const y=mc.getFullYear(),m=mc.getMonth(),s=mSum(y,m);return `<div class="bar"><button onclick="mnav(-1)" aria-label="이전 달">◀</button><b>${y}년 ${m+1}월 기록</b><button onclick="mnav(1)" aria-label="다음 달">▶</button></div>${monthSummary(y,m,s)}${monthCal(y,m,s)}${yearBars()}`}
-function vSetP(){cur=key(mon(parse(msel)));const w=wk(cur),r=weekRate(w),st=[0,1,2,3,4,5,6].map(i=>dayStat(w,i)).filter(z=>z!='rest'),fx=st.length&&st.every(z=>z=='fix');
- return `${wpHead()}<div class="bar"><button onclick="nav(-1)" aria-label="이전 주">◀</button><b>${md(parse(cur))} ~ ${md(parse(addD(cur,6)))} 주간 일정</b><button onclick="nav(1)" aria-label="다음 주">▶</button></div>${w.items.length?wsStat(w,r,fx):''}${vPlanForm()}`}
+function vSetP(){cur=key(mon(parse(msel)));const w=wk(cur),r=weekRate(w),st=[0,1,2,3,4,5,6].map(i=>dayStat(w,i)).filter(z=>z!='rest'),fx=st.length&&st.every(z=>z=='fix'),pf=vPlanForm(1);
+ return `${wpHead()}<div class="bar"><button onclick="nav(-1)" aria-label="이전 주">◀</button><b>${md(parse(cur))} ~ ${md(parse(addD(cur,6)))} 주간 일정</b><button onclick="nav(1)" aria-label="다음 주">▶</button></div>${WSNH}${w.items.length?wsStat(w,r,fx):''}${pf}`}
 function vYogaP(){return `<div class="bar"><button onclick="tab='set';R()">← 주간운동 설정</button><b>요가 시간표</b></div>`+vYoga()}
 function openSet(){tab='set';R()}
 /* 날짜 시트: 목록 ↔ 추가/수정 (한 팝업 안에서 처리) */
@@ -1097,14 +1174,14 @@ function xOpen(k){msel=k;cur=key(mon(parse(k)));X={k,mode:'list'};if(xRows(k).so
 function xNew(){X={k:X.k,mode:'form',id:null,kind:null,cat:null,sub:null,part:'',name:'',memo:'',place:'',pin:0,all:0,s:9,e:10,dd:1};xRender()}
 function xBack(){if(xRows(X.k).length){X.mode='list';xRender()}else Q('sh').close()}
 function xRender(){const d=Q('sh'),o=d.querySelector('.ddb'),sc=o?o.scrollTop:0,dt=parse(X.k),di=(dt.getDay()+6)%7,tt=`${dt.getMonth()+1}월 ${dt.getDate()}일 ${D[di]}요일`;let b,f;
- if(X.mode=='list'){const rw=xRows(X.k);b=`<ul class="xl0">${rw.map(a=>{const i=a.it,ex=i&&isEx(i),ov=i&&i.time&&rw.some(r=>r!==a&&r.it&&r.it.time&&r.s<a.s+durOf(i)&&r.s+durOf(r.it)>a.s);return `<li class="xr ${i&&i.status=='done'?'dn':''}" style="--c:${T[a.t][1]}">${ex?`<label class="xk"><input type="checkbox" ${i.status=='done'?'checked':''} onchange="xDone('${i.id}')" aria-label="운동 완료"></label>`:''}<div class="xi" onclick="xEdit('${a.id}')"><b>${i&&i.pin?'📌 ':''}${esc(a.n)}</b><small>${esc(a.tm)}</small>${ov?'<small class="xw">⚠ 다른 일정과 시간이 겹쳐요</small>':''}</div><button class="ic" aria-label="삭제" onclick="xDel('${a.id}')">🗑</button></li>`}).join('')}</ul><button class="ghost xadd" onclick="xNew()">+ 일정 추가</button>`;f=`<button class="pri" onclick="Q('sh').close()">확인</button>`}
+ if(X.mode=='list'){const rw=xRows(X.k),ro=!!X.ro;b=ro&&!rw.length?'<p class="mut">이 날의 기록이 없어요.</p>':`<ul class="xl0${ro?' ro':''}">${rw.map(a=>{const i=a.it,ex=i&&isEx(i),ov=i&&i.time&&rw.some(r=>r!==a&&r.it&&r.it.time&&r.s<a.s+durOf(i)&&r.s+durOf(r.it)>a.s);return `<li class="xr ${i&&i.status=='done'?'dn':''}" style="--c:${T[a.t][1]}">${ex&&!ro?`<label class="xk"><input type="checkbox" ${i.status=='done'?'checked':''} onchange="xDone('${i.id}')" aria-label="운동 완료"></label>`:''}${ex&&ro?`<span class="xro" aria-label="${i.status=='done'?'완료':'미완료'}">${i.status=='done'?'✓':'·'}</span>`:''}<div class="xi"${ro?'':` onclick="xEdit('${a.id}')"`}><b>${i&&i.pin?'📌 ':''}${esc(a.n)}</b><small>${esc(a.tm)}</small>${ov&&!ro?'<small class="xw">⚠ 다른 일정과 시간이 겹쳐요</small>':''}</div>${ro?'':`<button class="ic" aria-label="삭제" onclick="xDel('${a.id}')">🗑</button>`}</li>`}).join('')}</ul>${ro?'':'<button class="ghost xadd" onclick="xNew()">+ 일정 추가</button>'}`;f=`<button class="pri" onclick="Q('sh').close()">${ro?'닫기':'확인'}</button>`}
  else{b=xForm();f=`<button onclick="xBack()">취소</button>${X.id?`<button class="ghost" onclick="xDel('${X.id}')">삭제</button>`:''}<button class="pri" onclick="xSave()">저장</button>`}
  d.innerHTML=`<div class="dd"><div class="ddh"><b>${X.mode=='form'?(X.id?'일정 수정 · ':'일정 추가 · '):''}${tt}</b><button class="sm" onclick="Q('sh').close()" aria-label="닫기">✕</button></div><div class="ddb">${b}</div><div class="xf">${f}</div></div>`;
  d.querySelector('.ddb').scrollTop=sc;if(X.mode=='form')xBind()}
 function xForm(){const x=X,ex=x.kind=='ex',per=x.kind=='personal',di=(parse(x.k).getDay()+6)%7,
  rdy=x.kind&&(!ex||(x.cat&&(x.cat=='weight'?x.sub&&x.part:(x.cat=='cardio'||x.cat=='yoga')?x.sub:1))),
  pk=(a,v,fn)=>`<div class="pk">${a.map(z=>`<button class="${v==z[0]?'on':''}" data-v="${esc(z[0])}" onclick="${fn}(this.dataset.v)">${esc(z[1])}</button>`).join('')}</div>`;
- XRC=!x.id&&!x.kind?xRecent():[];let h=(XRC.length?`<p class="xl">⏱ 최근 운동 (누르면 그대로 입력돼요)</p><div class="pk">${XRC.map((i,n)=>`<button onclick="xUseRec(${n})">${esc(ckName(i))}<small>${i.time}</small></button>`).join('')}</div>`:'')+`<p class="xl">① 일정 종류</p><div class="pk big">${KINDS.filter(z=>z[0]!='work').map(z=>`<button class="${x.kind==z[0]?'on':''}" style="background:${kcol(z[0])}" data-v="${z[0]}" onclick="xKind(this.dataset.v)">${({ex:'🏃 ',personal:'🗓 ',rest:'😴 '})[z[0]]||''}${z[1]}</button>`).join('')}</div>`;
+ XRC=[];let h=`<p class="xl">① 일정 종류</p><div class="pk big">${KINDS.filter(z=>z[0]!='work').map(z=>`<button class="${x.kind==z[0]?'on':''}" style="background:${kcol(z[0])}" data-v="${z[0]}" onclick="xKind(this.dataset.v)">${({ex:'🏃 ',personal:'🗓 ',rest:'😴 '})[z[0]]||''}${z[1]}</button>`).join('')}</div>`;
  if(ex){h+=`<p class="xl">② 운동 선택</p>`+pk(XC,x.cat,'xCat');
   if(x.cat=='weight')h+=`<p class="xs">운동 유형</p>`+pk([['pt','PT'],['weight','개인운동']],x.sub,'xSub')+`<p class="xs">운동 부위</p>`+pk((!x.part||XP.includes(x.part)?XP:[...XP,x.part]).map(p=>[p,p]),x.part,'xPart');
   if(x.cat=='cardio'){const a=cdSub().map(z=>z[0]);if(x.sub&&!a.includes(x.sub))a.push(x.sub);h+=`<p class="xs">세부 종류</p>`+pk(a.map(z=>[z,z]),x.sub,'xSub')}
@@ -1114,10 +1191,10 @@ function xForm(){const x=X,ex=x.kind=='ex',per=x.kind=='personal',di=(parse(x.k)
  if(rdy&&x.kind=='rest')h+=`<p class="xl">② 휴식</p><p class="mut">이 날을 휴식일로 표시해요. 저장을 누르세요.</p>`;
  if(rdy&&x.kind!='rest'){h+=`<p class="xl">${ex?'③':'②'} 시간 설정</p>`;
   if(per)h+=`<input type="text" class="xin" maxlength="30" placeholder="일정 이름 (예: 병원, 약속)" value="${esc(x.name)}" oninput="X.name=this.value"><label class="xa"><input type="checkbox" ${x.all?'checked':''} onchange="X.all=this.checked;xRender()">시간 없이 하루 종일</label>`;
-  if(!(per&&x.all))h+=`<div class="xt"><div class="xbar" id="xbar">${[0,1].map(r=>`<div class="xr2">${[0,1,2,3,4,5,6,7,8].map(i=>`<b>${6+r*9+i}</b>`).join('')}${xOthers().map(a=>`<i class="xo" style="${xseg(a[0],a[1],r)}"></i>`).join('')}<i class="xg" id="xg${r}"></i></div>`).join('')}</div><p class="mut" style="margin:0 0 8px">막대를 끌어 시간을 정하고, 버튼으로 30분씩 조정하세요. 회색은 기존 일정이에요.</p><div class="xtm"><div><small>시작</small><input type="time" step="1800" id="xs" onchange="xIn('s',this.value)"><div class="row"><button class="sm" onclick="xAdj('s',-.5)">−30분</button><button class="sm" onclick="xAdj('s',.5)">+30분</button></div></div><div><small>종료</small><input type="time" step="1800" id="xe" onchange="xIn('e',this.value)"><div class="row"><button class="sm" onclick="xAdj('e',-.5)">−30분</button><button class="sm" onclick="xAdj('e',.5)">+30분</button></div></div></div><div class="pk xdu">${[['30분',.5],['1시간',1],['1.5시간',1.5],['2시간',2]].map(z=>`<button onclick="xDur(${z[1]})">${z[0]}</button>`).join('')}</div><p id="xsum"></p><p id="xov" class="xw"></p></div>`;
+  if(!(per&&x.all))h+=`<div class="xt"><div class="xtm"><div><small>시작 시간</small><input type="time" step="600" id="xs" onchange="xIn('s',this.value)"></div><div><small>종료 시간</small><input type="time" step="600" id="xe" onchange="xIn('e',this.value)"></div></div><p id="xsum"></p><p id="xov" class="xw"></p></div>`;
   if(ex)h+=`<details class="xd"><summary>메모</summary><input class="xin" placeholder="${x.cat=='yoga'?'수업명':'메모'}" value="${esc(x.memo)}" oninput="X.memo=this.value"></details>`}
  if(ex&&rdy)h+=`<label class="xa"><input type="checkbox" ${x.pin?'checked':''} onchange="X.pin=this.checked?1:0">📌 일정 고정 (자동 재생성에서 제외)</label>`;
- if(x.id){if(ex)h+=`<p class="xa"><button class="sm ghost" onclick="Q('sh').close();toRest('${x.id}')">😴 휴식으로 바꾸기</button></p>`;h+=`<p class="xl">복사 · 날짜 이동</p><div class="pk"><button onclick="xCopy('${x.id}',addD(X.k,1))">내일로 복사</button><button onclick="xCopy('${x.id}',addD(X.k,7))">다음 주 같은 요일 복사</button></div><div class="xcm"><input type="date" id="xd" value="${addD(x.k,1)}"><button onclick="xCopy('${x.id}',Q('xd').value)">복사</button><button onclick="xMove('${x.id}',Q('xd').value)">이동</button></div>`}
+ if(x.id){if(ex)h+=`<p class="xa"><button class="sm ghost" onclick="Q('sh').close();toRest('${x.id}')">😴 휴식으로 바꾸기</button></p>`}
  return h}
 function xPre(){const x=X,di=(parse(x.k).getDay()+6)%7,c=x.cat,f=(t,d)=>{x.s=Math.max(H0,tm(t));x.e=Math.min(24,x.s+d)};
  if(x.kind=='work'){const o=wkh(wk(key(mon(parse(x.k)))).cond,di)||[9,18];x.s=o[0];x.e=o[1]}
