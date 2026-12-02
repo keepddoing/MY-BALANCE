@@ -136,6 +136,21 @@ details.cat2{margin-bottom:12px}
 .svst.on{background:#cdeedd;box-shadow:inset 0 0 0 1px rgba(0,122,90,.45)}
 .svst.on::before{display:none}
 </style>
+<style>
+/* 홈: 7일 요약 + 선택 날짜 상세 */
+.hw{padding:16px 14px 14px}
+.hwn{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}.hwn h3{margin:0;font-size:17px}.hws{margin-top:2px;font-size:12.5px;color:var(--mut)}.hwn .row{gap:6px}.hwn .sm{min-height:36px;padding:4px 12px}
+.hw7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 14px}
+.hw7 button.hwc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:0;padding:8px 0 7px;border-radius:12px;background:#f7f7f7;border:1.5px solid transparent;box-shadow:none;font-weight:400}
+.hwc .wd{font-size:11.5px;font-weight:600;color:var(--mut)}
+.hwc .dn{width:28px;height:28px;line-height:28px;border-radius:50%;text-align:center;font-size:15px;font-weight:700;color:var(--ink)}
+.hwc.today .wd{color:var(--primary)}.hwc.today .dn{background:var(--primary);color:#fff}
+.hw7 button.hwc.sel{background:#fff;border-color:var(--ink)}
+.hwc .rp{max-width:calc(100% - 4px);padding:1px 5px;border-radius:999px;font-size:10.5px;line-height:1.35;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hwdh{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:16px}.hwtd{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--primary);border-radius:999px;padding:2px 8px}
+.hwx .xadd{margin-top:10px}.hwe{margin:0 0 4px;font-size:14px}
+@media(max-width:360px){.hw{padding:14px 10px 12px}.hw7{gap:3px}.hwc .rp{font-size:10px;padding:1px 3px}}
+</style>
 </head><body>
 <header class="top"><button class="logo" onclick="tab='home';R();scrollTo(0,0)" aria-label="첫 화면으로 이동">MY BALANCE</button><span class="ics" id="ics"></span></header>
 <main class="wrap" id="main"></main>
@@ -970,12 +985,28 @@ function R(){const T3=[['home','달력',IC.cal],['log','기록',IC.chart],['set'
  Q('main').innerHTML={home:vHome,month:vMonth,log:vLogP,set:vSetP,yoga:vYogaP}[tab]();
  if(Q('sh').open&&X)xRender();if(Q('bk').open)xBkR();if(Q('ex').open)xExR()}
 /* 첫 화면 */
-function hDone(id){cur=key(mon(new Date()));toggleDone(id)}
-function hOpen(id){const k=key(new Date());xOpen(k);if(id)xEdit(id);else xNew()}
-function vHome(){const t=new Date(),td=key(t),k0=key(mon(t)),w=W[k0],r=w?weekRate(w):{n:0,pct:0},rec=w?7-new Set(w.items.filter(isEx).map(i=>i.day)).size:7,rw=xRows(td);
+let HS=null;
+const hsel=()=>HS||key(new Date());
+const hwk=()=>key(mon(parse(hsel())));
+function hwNav(n){HS=addD(hsel(),7*n);R()}
+function hwToday(){HS=null;R()}
+function hwSel(k){HS=k;R()}
+const hRows=k=>W[key(mon(parse(k)))]?xRows(k):[];
+/* 홈 전용: 일정 행 + 근무 (시간순) */
+function hDay(k){const w=W[key(mon(parse(k)))];if(!w)return [];const r=xRows(k).slice(),x=wkh(w.cond,(parse(k).getDay()+6)%7);if(x)r.push({id:'work',t:'work',it:null,s:x[0],tm:fmt(x[0])+' – '+tv(x[1]),n:'근무'});return r.sort((p,q)=>p.s-q.s)}
+function hDone(id,wkk){cur=wkk||key(mon(new Date()));toggleDone(id)}
+function hOpen(id,dk){const k=dk||key(new Date());xOpen(k);if(id)xEdit(id);else xNew()}
+function hWeek(){const t=new Date(),td=key(t),sk=hsel(),w0=hwk(),thisW=w0==key(mon(t)),a=parse(w0),e=parse(addD(w0,6)),wd=W[w0],rt=wd?weekRate(wd):{n:0,dn:0},
+ HL={pt:'PT',weight:'웨이트',pilates:'필라',flying:'플라잉',yoga:'요가',cardio:'유산소',personal:'개인',work:'근무',rest:'휴식'};
+ const cells=[0,1,2,3,4,5,6].map(d=>{const k=addD(w0,d),dt=parse(k),rw=hDay(k),oth=rw.filter(r=>r.t!='rest'),rep=rw.find(r=>r.it&&isEx(r.it))||oth[0]||rw[0],more=rep&&rep.t!='rest'?oth.length-1:0,lb=rep?(HL[rep.t]||'')+(more>0?' +'+more:''):'';
+  return `<button type="button" class="hwc${k==td?' today':''}${k==sk?' sel':''}" aria-pressed="${k==sk}" aria-label="${dt.getMonth()+1}월 ${dt.getDate()}일 ${D[d]}요일, ${oth.length?'일정 '+oth.length+'건':rw.length?'휴식':'일정 없음'}${k==td?', 오늘':''}" onclick="hwSel('${k}')"><span class="wd">${D[d]}</span><span class="dn">${dt.getDate()}</span><span class="rp"${rep?` style="background:${T[rep.t][1]}"`:''}>${rep?esc(lb):'&nbsp;'}</span></button>`}).join('');
+ const sd=parse(sk),sdi=(sd.getDay()+6)%7,rows=hDay(sk);
+ const list=rows.length?`<ul class="xl0">${rows.map(a=>{const i=a.it,ex=i&&isEx(i);return `<li class="xr ${i&&i.status=='done'?'dn':''}" style="--c:${T[a.t][1]}">${ex?`<label class="xk"><input type="checkbox" ${i.status=='done'?'checked':''} onchange="hDone('${i.id}','${w0}')" aria-label="${esc(a.n)} 완료"></label>`:''}<div class="xi" role="button" tabindex="0" onclick="hOpen('${a.id}','${sk}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hOpen('${a.id}','${sk}')}"><b>${i&&i.pin?'📌 ':''}${esc(a.n)}</b><small>${esc(a.tm)}</small></div></li>`}).join('')}</ul>`:'<p class="mut hwe">이 날은 등록된 일정이 없어요.</p>';
+ return `<section class="card hp hw"><div class="hwn"><div><h3>${thisW?'이번 주':'주간'} 일정</h3><div class="hws">${md(a)} ~ ${md(e)}${rt.n?` · 운동 ${rt.n}회 · 완료 ${rt.dn}회`:''}</div></div><div class="row"><button class="sm" onclick="hwNav(-1)" aria-label="이전 주">◀</button>${sk==td?'':'<button class="sm" onclick="hwToday()">오늘</button>'}<button class="sm" onclick="hwNav(1)" aria-label="다음 주">▶</button></div></div><div class="hw7" role="group" aria-label="이 주의 날짜 선택">${cells}</div><div class="hwx"><div class="hwdh"><b>${sd.getMonth()+1}월 ${sd.getDate()}일 ${D[sdi]}요일</b>${sk==td?'<i class="hwtd">오늘</i>':''}</div>${list}<button class="ghost xadd" onclick="hOpen('','${sk}')">+ 일정 추가</button></div></section>`}
+function vHome(){const t=new Date(),td=key(t),k0=key(mon(t)),w=W[k0],r=w?weekRate(w):{n:0,pct:0},rec=w?7-new Set(w.items.filter(isEx).map(i=>i.day)).size:7;
  return `<section class="hh"><div class="hh-t"><div><button class="hl" onclick="tab='home';R()">MY BALANCE</button><p>나의 운동과 일상을 균형 있게 관리하기</p></div><span class="ics">${icsH()}</span></div><div class="hs"><div><b>${r.n}회</b><span>이번 주 운동</span></div><div><b>${r.pct}%</b><span>완료율</span></div><div><b>${rec}일</b><span>회복일</span></div></div></section>
 <h3 class="hm">메인 메뉴</h3><div class="hmn"><button onclick="tab='month';R();scrollTo(0,0)">${IC.cal}<b>월간 달력</b><span>일정 조회 및 추가</span></button><button onclick="tab='log';R();scrollTo(0,0)">${IC.chart}<b>운동 기록</b><span>월별·연간 통계</span></button></div>
-<section class="card hp"><h3>오늘의 일정 <span class="mut" style="font-weight:400;font-size:14px">${t.getMonth()+1}월 ${t.getDate()}일 ${D[(t.getDay()+6)%7]}요일</span></h3>${rw.length?`<ul class="xl0" style="margin-top:12px">${rw.map(a=>{const i=a.it,ex=i&&isEx(i);return `<li class="xr ${i&&i.status=='done'?'dn':''}" style="--c:${T[a.t][1]}">${ex?`<label class="xk"><input type="checkbox" ${i.status=='done'?'checked':''} onchange="hDone('${i.id}')" aria-label="운동 완료"></label>`:''}<div class="xi" onclick="hOpen('${a.id}')"><b>${i&&i.pin?'📌 ':''}${esc(a.n)}</b><small>${esc(a.tm)}</small></div></li>`}).join('')}</ul>`:'<p class="mut" style="margin:12px 0 0">오늘 등록된 일정이 없어요.</p>'}<button class="ghost xadd" onclick="hOpen()">+ 오늘 일정 추가</button></section>`}
+${hWeek()}`}
 /* 월간 달력 */
 function vMonth(){cur=key(mon(parse(msel)));const y=mc.getFullYear(),m=mc.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,rows=Math.ceil((off+n)/7),td=key(new Date());
  let h=`<div class="bar"><button onclick="mnav(-1)" aria-label="이전 달">◀</button><b>${y}년 ${m+1}월</b><button onclick="mnav(1)" aria-label="다음 달">▶</button><button onclick="mtoday()">오늘</button></div><div class="lg">${[['weight','웨이트'],['cardio','유산소'],['pilates','필라테스'],['flying','요가'],['personal','개인 일정'],['rest','휴식']].map(x=>`<span>${DOT(x[0])}${x[1]}</span>`).join('')}</div><div class="cal">${D.map(x=>`<div class="ch">${x}</div>`).join('')}`;
