@@ -259,6 +259,12 @@ details.cat2{margin-bottom:12px}
 <style>
 .lga{margin:8px 0 0}
 </style>
+<style>
+.h2c .rps{display:flex;flex-direction:column;gap:3px;width:100%;padding:0 3px;box-sizing:border-box;min-height:20px}
+.h2c .rps .rp{display:block;max-width:100%;padding:2px 1px;border-radius:6px;font-size:10px;line-height:1.3;text-align:center;letter-spacing:-.3px;box-sizing:border-box}
+.h2c .rps .rp.more{background:transparent;color:#888;padding:0}
+.h2c7 button.h2c{padding:8px 0 6px}
+</style>
 </head><body>
 <header class="top"><button class="logo" onclick="tab='home';R();scrollTo(0,0)" aria-label="첫 화면으로 이동">MY BALANCE</button><span class="ics" id="ics"></span></header>
 <main class="wrap" id="main"></main>
@@ -1111,8 +1117,11 @@ const TCOL={weight:'#4f8a3f',pt:'#3b7a2f',pilates:'#d4691f',flying:'#7a4fd0',yog
 function hWeek(){const t=new Date(),td=key(t),sk=hsel(),w0=hwk(),thisW=w0==key(mon(t)),a=parse(w0),e=parse(addD(w0,6)),wd=W[w0],rt=wd?weekRate(wd):{n:0,dn:0},
  exd=wd?new Set(wd.items.filter(i=>isEx(i)&&i.status=='done').map(i=>i.day)).size:0,rec=7-exd,p2=n=>String(n).padStart(2,'0'),rg=d=>p2(d.getMonth()+1)+'. '+p2(d.getDate()),
  HL={pt:'PT',weight:'웨이트',pilates:'필라',flying:'요가',yoga:'요가',cardio:'유산소',personal:'개인',rest:'휴식'};
- const cells=[0,1,2,3,4,5,6].map(d=>{const k=addD(w0,d),dt=parse(k),rw=hDay(k),oth=rw.filter(r=>r.t!='rest'),rep=rw.find(r=>r.it&&isEx(r.it))||oth[0]||rw[0],more=rep&&rep.t!='rest'?oth.length-1:0,lb=rep?(rep.it&&rep.it.status=='done'?'✓ ':'')+(HL[rep.t]||'')+(more>0?' +'+more:''):'';
-  return `<button type="button" class="h2c${k==td?' today':''}${k==sk?' sel':''}" aria-pressed="${k==sk}" aria-label="${dt.getMonth()+1}월 ${dt.getDate()}일 ${D[d]}요일, ${oth.length?'일정 '+oth.length+'건':rw.length?'휴식':'일정 없음'}${k==td?', 오늘':''}" onclick="hwSel('${k}')"><span class="wd">${D[d]}</span><span class="dn">${dt.getDate()}</span><span class="rp${rep&&(rep.it&&rep.it.status=='done'||rep.t=='personal')?' on':''}"${rep&&(rep.it&&rep.it.status=='done'||rep.t=='personal')?` style="background:${T[rep.t][1]};color:${TCOL[rep.t]||'#555'}"`:''}>${rep?esc(lb):'&nbsp;'}</span></button>`}).join('');
+ const cells=[0,1,2,3,4,5,6].map(d=>{const k=addD(w0,d),dt=parse(k),rw=hDay(k),oth=rw.filter(r=>r.t!='rest'),
+   pl=r=>{const on=r.it&&r.it.status=='done'||r.t=='personal';return `<span class="rp${on?' on':''}"${on?` style="background:${T[r.t][1]};color:${TCOL[r.t]||'#555'}"`:''}>${esc(HL[r.t]||'')}</span>`},
+   shown=oth.length>3?oth.slice(0,2):oth,pills=oth.length?shown.map(pl).join('')+(oth.length>3?`<span class="rp more">+${oth.length-2}</span>`:''):(rw.length?`<span class="rp">휴식</span>`:'<span class="rp">&nbsp;</span>'),
+   dnN=oth.filter(r=>r.it&&r.it.status=='done').length;
+  return `<button type="button" class="h2c${k==td?' today':''}${k==sk?' sel':''}" aria-pressed="${k==sk}" aria-label="${dt.getMonth()+1}월 ${dt.getDate()}일 ${D[d]}요일, ${oth.length?oth.map(r=>(HL[r.t]||'')+(r.it&&r.it.status=='done'?' 완료':'')).join(', '):rw.length?'휴식':'일정 없음'}${k==td?', 오늘':''}" onclick="hwSel('${k}')"><span class="wd">${D[d]}</span><span class="dn">${dt.getDate()}</span><span class="rps">${pills}</span></button>`}).join('');
  const sd=parse(sk),sdi=(sd.getDay()+6)%7,rows=hDay(sk),
  sub=i=>i&&i.type!='rest'&&i.type!='personal'?[i.place,i.part].filter(Boolean).join(' · '):'';
  const list=rows.length?`<ul>${rows.map(r=>{const i=r.it,ex=i&&isEx(i);return `<li class="${i&&i.status=='done'?'dn':''}">${ex?`<label class="xk"><input type="checkbox" ${i.status=='done'?'checked':''} onchange="hDone('${i.id}','${w0}')" aria-label="${esc(r.n)} 완료"></label>`:''}<div class="h2i" role="button" tabindex="0" onclick="hOpen('${r.id}','${sk}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hOpen('${r.id}','${sk}')}"><b>${i&&i.pin?'📌 ':''}${esc(r.n)}${i&&i.status=='done'?'<span class="h2ok">✓ 완료</span>':''}</b>${sub(i)?`<small>${esc(sub(i))}</small>`:''}</div><span class="h2tm">${esc(r.tm)}</span></li>`}).join('')}</ul>`:'<p class="h2e">이 날은 등록된 일정이 없어요.</p>';
