@@ -309,6 +309,52 @@ details.cat2{margin-bottom:12px}
 .msm-c .msm-l{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:1px;font-size:11px}
 .msm-c>.mut{font-size:11px}
 </style>
+<style>
+.pcl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 2px 8px}
+.pcl b{font-size:15px;font-weight:700}
+.pcl span{font-size:12px;color:var(--mut)}
+.pcard .ph{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:0;background:none;border:0;border-radius:12px;box-shadow:none;text-align:left;font-weight:400;color:var(--ink);cursor:pointer}
+.pcard .ph:hover{background:none}
+.pcard .ph:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.pcard .ph .pt{display:block;flex:1;min-width:0}
+.pcard .ph .pt b{display:block}
+.pcard .pch{flex:none;width:9px;height:9px;margin:0 6px 0 0;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
+.pcard.open .pch{transform:rotate(-135deg);margin-top:5px}
+</style>
+<style>
+.mxr{grid-template-columns:100px repeat(7,minmax(0,1fr))}
+.mxr button.mxl{height:34px;width:100%;justify-content:flex-start;gap:6px;padding:0 6px;border-radius:9px;background:#f6f6f6;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;cursor:pointer}
+.mxr button.mxl:hover{background:#ececec}
+.mxr button.mxl span{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.mxr button.mxl u{flex:none;width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s;text-decoration:none}
+.mxr.open button.mxl{background:#fff;box-shadow:inset 0 0 0 1.5px var(--cc)}
+.mxr.open button.mxl u{transform:rotate(-135deg);margin-top:3px}
+.mxd{display:none;margin-top:8px;padding:10px 12px;border:1px solid var(--cc);border-radius:12px;background:#fafafa}
+.mxd.open{display:block}
+.mxd .mxs{margin:0 0 8px}
+.mxd .ps{display:block;font-size:12.5px;color:var(--mut)}
+.mxd .ps.un{color:#9a4d00;font-weight:600}
+.mxd .slot:first-of-type{margin-top:0}
+.mxd .slot{background:#fff}
+.mxd .mxr button{height:34px}
+.mxd button.sm{min-height:40px;padding:8px 16px;font-size:14px;font-weight:600;border-radius:10px;background:#f2f2f2;box-shadow:none}
+.mxd .bz button.sm.ghost{box-shadow:inset 0 0 0 1.5px var(--primary);background:#fff}
+</style>
+<style>
+.mxr button.mxl{padding:0 8px}
+.mxd{padding:8px 10px}
+.mxd .mxs{margin:0 0 6px}
+.mxd .ps{font-size:12px}
+.mxd .slot{padding:8px 10px;margin-top:8px;border-radius:10px}
+.mxd .slot .sl{font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--ink)}
+.mxd .slot .f{gap:8px 10px;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.mxd .slot .f label{font-size:11.5px;font-weight:500;color:var(--mut);gap:3px}
+.mxd select,.mxd input[type=text],.mxd input[type=time],.mxd input[type=number]{font-size:13px;min-height:34px;padding:5px 8px;border-radius:8px;color:var(--ink)}
+.mxd .bz{gap:6px}
+.mxd .cdrows{margin-top:6px!important}
+.mxd .mut{font-size:12px}
+.mxd button.sm{min-height:34px;padding:6px 12px;font-size:12.5px;font-weight:600}
+</style>
 </head><body>
 <header class="top"><button class="logo" onclick="tab='home';R();scrollTo(0,0)" aria-label="첫 화면으로 이동">MY BALANCE</button><span class="ics" id="ics"></span></header>
 <main class="wrap" id="main"></main>
@@ -345,10 +391,10 @@ const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
 const addD=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
 const md=d=>(d.getMonth()+1)+'.'+d.getDate();
 const wk=k=>{const w=W[k]||(W[k]={items:[],cond:defC(),msgs:[]});if(w.cond&&!w.cond.plan&&w.items.length)seedPlan(w);return w};
-function seedPlan(w){const its=w.items.filter(i=>i&&typeof i=='object'&&isEx(i));if(!its.length)return;const P={init:1,pt:{},wt:[],pil:{},yoga:{},cd:{}},d0=S.ptd||{};
+function seedPlan(w){const its=w.items.filter(i=>i&&typeof i=='object'&&isEx(i));if(!its.length)return;const P={init:1,pt:{},wt:[],wtd:{},pil:{},yoga:{},cd:{}},d0=S.ptd||{};
  its.forEach(i=>{const d=+i.day;if(!(d>=0&&d<=6))return;
   if(i.type=='pt')P.pt[d]={time:TRE.test(i.time||'')?i.time:(d0.time||'18:00'),part:PTPARTS.includes(i.part)?i.part:(d0.part||'하체'),min:Math.round(durOf(i)*60)||d0.min||60};
-  else if(i.type=='weight'){if(!P.wt.includes(d))P.wt.push(d)}
+  else if(i.type=='weight'){if(!P.wt.includes(d))P.wt.push(d);P.wtd[d]={time:TRE.test(i.time||'')?i.time:'',min:Math.round(durOf(i)*60)||60}}
   else if(i.type=='pilates')P.pil[d]=TRE.test(i.time||'')?snap30(i.time):pilDef(d);
   else if(i.type=='flying'||i.type=='yoga'){const y=S.yoga.find(z=>z.day==d&&z.name==i.memo)||S.yoga.find(z=>z.day==d&&z.time==i.time);if(y)P.yoga[d]=y.id}
   else if(i.type=='cardio'){const k=Object.keys(S.cardio).find(q=>S.cardio[q].name==i.part);if(k)(P.cd[d]=P.cd[d]||[]).push({k,min:Math.min(240,Math.max(5,Math.round(+i.min)||30))})}});
@@ -378,6 +424,7 @@ function plan(c){const P=c.plan=(c.plan&&typeof c.plan=='object')?c.plan:{},okd=
  P.yoga=(P.yoga&&typeof P.yoga=='object'&&!Array.isArray(P.yoga))?P.yoga:{};
  P.cd=(P.cd&&typeof P.cd=='object'&&!Array.isArray(P.cd))?P.cd:{};
  P.wt=days(P.wt);
+ {const o={},src=(P.wtd&&typeof P.wtd=='object'&&!Array.isArray(P.wtd))?P.wtd:{};P.wt.forEach(d=>{const x=(src[d]&&typeof src[d]=='object')?src[d]:{};o[d]={time:TRE.test(x.time||'')?x.time:'',min:[30,45,60,90,120].includes(+x.min)?+x.min:Math.round((+S.wt.dur||1)*60)}});P.wtd=o}
  {const o={};if(Array.isArray(P.pil))P.pil.forEach(v=>{if(okd(v))o[+v]=pilDef(+v)});else if(P.pil&&typeof P.pil=='object')Object.keys(P.pil).forEach(k=>{if(okd(k))o[+k]=/^\d{2}:\d{2}$/.test(P.pil[k])?snap30(P.pil[k]):pilDef(+k)});P.pil=o}
  {const o={},mm=(v,k)=>Math.min(240,Math.max(5,Math.round(+v)||(S.cardio[k]&&+S.cardio[k].min)||30));
   Object.keys(P.cd).forEach(k=>{const v=P.cd[k];
@@ -409,7 +456,7 @@ function gen(c){
   if(has(d,i=>['pt','weight'].includes(i.type)))M.push(`${D[d]}요일은 PT와 같은 날이에요. 강도를 확인해 주세요.`);
   else if(nb.length)M.push(`${D[d]}요일 개인 웨이트가 PT·웨이트와 연속돼요. 강도를 낮추길 권해요.`);
   const part=(sw||nb.some(low))?'상체':(nb.length?'둔근':'전신');
-  add({day:d,time:S.wt.time||wtime(d),dur:S.wt.dur,type:'weight',part,place:PLC('weight'),memo:relax?'가볍게 (강도 낮춤)':''})});
+  const wx=(P.wtd&&P.wtd[d])||{};add({day:d,time:wx.time||S.wt.time||wtime(d),dur:wx.min?wx.min/60:S.wt.dur,type:'weight',part,place:PLC('weight'),memo:relax?'가볍게 (강도 낮춤)':''})});
  if(sw)M.push('하체 부종이 심해 개인 웨이트를 상체 중심으로 구성했어요. 컨디션에 따라 직접 조정하셔도 좋아요.');
  if(so)M.push('근육통이 심해요. 같은 부위 운동이 이어지지 않는지 확인해 주세요.');
  Object.keys(P.cd).map(Number).sort((a,b)=>a-b).forEach(d=>{let e=null;I.forEach(i=>{if(i.day==d&&(i.type=='pt'||i.type=='weight')&&TRE.test(i.time||'')){const x=+i.time.slice(0,2)+i.time.slice(3)/60+(+i.dur||1);if(e==null||x>e)e=x}});
@@ -556,7 +603,7 @@ function dayTg(g,d,k){const P=plan(wk(cur).cond),dropCd=()=>{if(!P.pt[d]&&!P.wt.
  if(g=='pt'){if(P.pt[d])delete P.pt[d];else{const t=S.ptd;P.pt[d]={time:t?t.time:'18:00',part:t?t.part:'하체',min:t&&+t.min?+t.min:60}}dropCd()}
  else if(g=='yoga'){if(P.yoga[d]!=null)delete P.yoga[d];else{const y=yDef(d);if(!y)return toast('그 요일에는 요가 수업이 없어요');P.yoga[d]=y.id}}
  else if(g=='pil'){if(P.pil[d]!=null)delete P.pil[d];else P.pil[d]=pilDef(d)}
- else{const a=P[g],i=a.indexOf(d);i<0?a.push(d):a.splice(i,1);if(g=='wt')dropCd()}
+ else{const a=P[g],i=a.indexOf(d);i<0?a.push(d):a.splice(i,1);if(g=='wt'){P.wtd=P.wtd||{};if(P.wt.includes(d))P.wtd[d]=P.wtd[d]||{time:S.wt.time||'',min:Math.round((+S.wt.dur||1)*60)};else delete P.wtd[d];dropCd()}}
  save();R()}
 function cdAddDay(d){const P=plan(wk(cur).cond),ks=Object.keys(S.cardio);if(!ks.length)return toast('운동 설정에서 유산소 종류를 먼저 등록해 주세요');if(!P.pt[d]&&!P.wt.includes(d))return;
  const a=P.cd[d]=P.cd[d]||[];if(a.length>=5)return toast('하루 유산소는 최대 5개까지예요');a.push({k:ks[0],min:+S.cardio[ks[0]].min||30});save();R()}
@@ -564,7 +611,7 @@ function cdDelDay(d,i){const P=plan(wk(cur).cond),a=P.cd[d];if(!a)return;a.splic
 function cdSetDay(d,i,f,v){const P=plan(wk(cur).cond),x=(P.cd[d]||[])[i];if(!x)return;
  if(f=='k'){if(S.cardio[v])x.k=v}else if(f=='min'){const n=Math.round(+v);if(!isNaN(n))x.min=Math.min(240,Math.max(5,n))}
  save();R()}
-function planSet(g,d,f,v){const P=plan(wk(cur).cond);if(g=='pt'){if(!P.pt[d])return;if(f=='time'&&!TRE.test(v))return;P.pt[d][f]=v}else if(g=='yoga')P.yoga[d]=v;else if(g=='pil'){if(T30.includes(v))P.pil[d]=v}save()}
+function planSet(g,d,f,v){const P=plan(wk(cur).cond);if(g=='pt'){if(!P.pt[d])return;if(f=='time'&&!TRE.test(v))return;P.pt[d][f]=v}else if(g=='wt'){if(!P.wt.includes(d))return;P.wtd=P.wtd||{};const x=P.wtd[d]=P.wtd[d]||{time:'',min:60};if(f=='time')x.time=TRE.test(v)?v:'';else if(f=='min'&&[30,45,60,90,120].includes(+v))x.min=+v}else if(g=='yoga')P.yoga[d]=v;else if(g=='pil'){if(T30.includes(v))P.pil[d]=v}save()}
 
 /* ===== 다음 주 운동 일정: 요약 · 주간 카드 · 하루 상세 ===== */
 const WSK={fix:'확정',plan:'예정',chg:'미확정',rest:'휴식'};
@@ -670,7 +717,7 @@ const PIC=(()=>{const g=b=>`<svg viewBox="0 0 24 24" width="24" height="24" fill
  rest:g('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z"/>'),
  cal:g('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>').replace('width="24" height="24"','width="18" height="18"'),
  edit:g('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>').replace('width="24" height="24"','width="14" height="14"').replace('stroke-width="1.8"','stroke-width="2"')}})();
-function pcTog(id){UI.pc=UI.pc||{};const was=!!UI.pc[id];UI.pc={};if(!was)UI.pc[id]=true;document.querySelectorAll('.pcard').forEach(e=>{const o=!was&&e.id=='pc-'+id;e.classList.toggle('open',o);const b=e.querySelector('.pedit');if(b)b.setAttribute('aria-expanded',o)});if(!was){const e=document.getElementById('pc-'+id);if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function pcTog(id){UI.pc=UI.pc||{};const was=!!UI.pc[id];UI.pc={};if(!was)UI.pc[id]=true;document.querySelectorAll('[data-pc]').forEach(e=>{const o=!was&&e.dataset.pc==id;e.classList.toggle('open',o);const b=e.querySelector('.mxt');if(b)b.setAttribute('aria-expanded',o)});if(!was){const e=document.getElementById('pd-'+id);if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function cdTg(d){const P=plan(wk(cur).cond),a=P.cd[d];if(a&&a.length){if(a.length>1&&!confirm(D[d]+'요일 유산소 '+a.length+'개를 모두 지울까요?'))return;delete P.cd[d];save();R()}else cdAddDay(d)}
 function wsStat(w,r,fx){const b=balanceOf(w),m=w.msgs||[],k=b.notes.length+m.length;return `<div class="wsb"><span><b>운동 ${r.n}회</b> · 완료율 ${r.pct}%</span><button class="sm ghost" onclick="${fx?'unfixWeek()':'fixWeek()'}">${fx?'확정 해제':'이 주 일정 확정'}</button></div><details class="wsx"><summary>밸런스·안내 <span class="${k?'wk':'wo'}">${k?k+'건 확인':'이상 없음'}</span></summary>${balHtml(w)}${m.map(x=>`<p class="mut">· ${esc(x)}</p>`).join('')}</details>`}
 function wpHead(){return `<div class="wph"><h1 class="wpt">주간 운동 일정 설정</h1>${svChip()}</div>`}
@@ -686,19 +733,19 @@ function vPlanForm(top){const w=wk(cur),c=w.cond;c.ds=c.ds||{};c.pst=c.pst||{};c
  let h='';
  const pd=Object.keys(P.pt).map(Number).sort((a,b)=>a-b),wd=[...P.wt].sort((a,b)=>a-b),ud=[...new Set([...pd,...wd])].sort((a,b)=>a-b),pdl=Object.keys(P.pil).map(Number).sort((a,b)=>a-b),yd=Object.keys(P.yoga).map(Number).sort((a,b)=>a-b),cdd=ud.filter(d=>(P.cd[d]||[]).length),
  rs=[...new Set(c.rest||[])].sort((a,b)=>a-b),bzd=[...new Set(c.bz.map(x=>x.day))].sort((a,b)=>a-b),U=a=>[...new Set(a)],kt=t=>/^\d\d:\d\d$/.test(t||'')?ktime(t):'시간 미정',
- pill=()=>'',
+ pill=()=>'',DT={},
  sm=t=>t?`<span class="ps">${t}</span>`:'<span class="ps un">미설정</span>',
- pc=(id,col,ic,title,summ,pills,det)=>{const o=!!(UI.pc||{})[id];return `<div class="pcard${o?' open':''}" id="pc-${id}" style="--cc:${col};--ct:${col}26"><div class="ph"><span class="pic">${ic}</span><div class="pt"><b>${title}</b>${summ}</div><button type="button" class="pedit" aria-expanded="${o}" aria-controls="pd-${id}" onclick="pcTog('${id}')">${PIC.edit}수정</button></div>${pills}<div class="pdet" id="pd-${id}">${det}</div></div>`},
+ pc=(id,col,ic,title,summ,pills,det)=>{DT[id]=`<div class="mxs">${summ}</div>${det}`;const o=!!(UI.pc||{})[id];return `<div class="pcard${o?' open':''}" id="pc-${id}" style="--cc:${col};--ct:${col}26"><button type="button" class="ph" aria-expanded="${o}" aria-controls="pd-${id}" onclick="pcTog('${id}')"><span class="pic">${ic}</span><span class="pt"><b>${title}</b>${summ}</span><span class="pch" aria-hidden="true"></span></button>${pills}<div class="pdet" id="pd-${id}">${det}</div></div>`},
  emp=t=>`<p class="mut" style="margin:0">${t}</p>`;
  const ptS=pd.length?(U(pd.map(d=>{const q=P.pt[d];return q.time+'|'+q.min+'|'+q.part})).length==1?(q=>`${kt(q.time)} · ${q.min}분 · ${esc(q.part)}`)(P.pt[pd[0]]):`${pd.length}일 · 요일별 설정`):'',
- wtS=wd.length?[S.wt.time?kt(S.wt.time):'자동',S.wt.dur?Math.round(S.wt.dur*60)+'분':''].filter(Boolean).join(' · '):'',
+ wtS=wd.length?(U(wd.map(d=>{const q=P.wtd[d]||{};return (q.time||'')+'|'+q.min})).length==1?(q=>`${q.time?kt(q.time):(S.wt.time?kt(S.wt.time):'시간 자동')} · ${q.min}분`)(P.wtd[wd[0]]||{min:60}):`${wd.length}일 · 요일별 설정`):'',
  plT=U(pdl.map(d=>P.pil[d])),plS=pdl.length?(plT.length<=2?plT.map(kt).join(' · ')+' · 60분':`${pdl.length}일 · 요일별 시간`):'',
  cda=cdd.flatMap(d=>P.cd[d]),cdS=cda.length?(cda.every(x=>x.k==cda[0].k&&x.min==cda[0].min)&&S.cardio[cda[0].k]?`${esc(S.cardio[cda[0].k].name)} · ${cda[0].min}분`:`${cda.length}회 · ${cda.reduce((n,x)=>n+(+x.min||0),0)}분`):'',
  ycl=yd.map(d=>S.yoga.find(y=>y.id==P.yoga[d])).filter(Boolean),ygS=yd.length?(ycl.length&&U(ycl.map(y=>y.time+'|'+y.name)).length==1?`${kt(ycl[0].time)} · ${esc(ycl[0].name)}`:`${yd.length}일 · 요일별 수업`):'';
  h+=pc('pt','#2f7d5b',PIC.pt,'PT',sm(ptS),pill(pd,d=>`dayTg('pt',${d},null)`,'PT 요일 선택'),
   pd.length?pd.map(d=>{const p=P.pt[d];return `<div class="slot"><div class="sl">${D[d]}요일 PT</div><div class="f"><label>시작 시간<input type="time" value="${esc(p.time)}" onchange="planSet('pt',${d},'time',this.value)"></label><label>수업 시간<select onchange="planSet('pt',${d},'min',+this.value)">${[30,45,60,90,120].map(m=>`<option value="${m}" ${p.min==m?'selected':''}>${m}분</option>`).join('')}</select></label><label>운동 부위<select onchange="planSet('pt',${d},'part',this.value)">${PTPARTS.map(t=>`<option ${p.part==t?'selected':''}>${t}</option>`).join('')}</select></label></div></div>`}).join(''):emp('요일을 먼저 선택하세요.'));
  h+=pc('weight','#6fae85',PIC.weight,'개인 웨이트',sm(wtS),pill(wd,d=>`dayTg('wt',${d},null)`,'개인 웨이트 요일 선택'),
-  wd.length?`<p class="mut" style="margin:0 0 10px">시간은 운동 설정을 따라요.</p><button type="button" class="sm" onclick="xEx('base')">운동 설정 열기 ›</button>`:emp('요일을 먼저 선택하세요.'));
+  wd.length?wd.map(d=>{const q=P.wtd[d]||{time:'',min:60};return `<div class="slot"><div class="sl">${D[d]}요일 개인 웨이트</div><div class="f"><label>시작 시간<input type="time" value="${esc(q.time)}" onchange="planSet('wt',${d},'time',this.value)"></label><label>운동 시간<select onchange="planSet('wt',${d},'min',+this.value)">${[30,45,60,90,120].map(m=>`<option value="${m}" ${q.min==m?'selected':''}>${m}분</option>`).join('')}</select></label></div></div>`}).join('')+`<p class="mut" style="margin:8px 0 0">시작 시간을 비우면 운동 설정의 기본값 또는 자동으로 정해져요.</p>`:emp('요일을 먼저 선택하세요.'));
  h+=pc('pilates','#f2a65a',PIC.pil,'필라테스',sm(plS),pill(pdl,d=>`dayTg('pil',${d},null)`,'필라테스 요일 선택'),
   pdl.length?pdl.map(d=>`<div class="slot"><div class="sl">${D[d]}요일 필라테스</div><div class="f"><label>시작 시간 (30분 단위)<select onchange="planSet('pil',${d},'time',this.value)">${T30.map(t=>`<option value="${t}" ${P.pil[d]==t?'selected':''}>${t} ~ ${t30end(t)}</option>`).join('')}</select></label></div></div>`).join(''):emp('요일을 먼저 선택하세요.'));
  h+=pc('cardio','#5ea3d8',PIC.cardio,'유산소',sm(cdS),pill(cdd,d=>`cdTg(${d})`,'유산소 요일 선택',d=>!ud.includes(d)),
@@ -707,16 +754,16 @@ function vPlanForm(top){const w=wk(cur),c=w.cond;c.ds=c.ds||{};c.pst=c.pst||{};c
   !S.yoga.length?'<p class="mut" style="margin:0 0 10px">요가 시간표에 등록된 수업이 없어요.</p><button type="button" class="sm" onclick="xEx(\'yoga\')">요가 시간표 열기 ›</button>':(yd.length?yd.map(d=>{const cl=S.yoga.filter(y=>y.day==d).sort((a,b)=>a.time.localeCompare(b.time));return `<div class="slot"><div class="sl">${D[d]}요일 수업</div><div class="f"><label style="grid-column:1/-1"><select onchange="planSet('yoga',${d},'id',this.value)">${cl.map(y=>`<option value="${y.id}" ${P.yoga[d]==y.id?'selected':''}>${esc(y.time)} ${esc(y.name)}</option>`).join('')}</select></label></div></div>`}).join(''):emp('요일을 먼저 선택하세요.')));
  const h0=h;h='';h+=pc('rest','#8e8e8e',PIC.rest,'운동 안 하는 날',`<span class="ps">${rs.length||bzd.length?`휴식 ${rs.length}일 · 개인 일정 ${bzd.length}일`:'지정한 날 없음'}</span>`,'',
   bzd.length?bzd.map(d=>`<div class="slot"><div class="sl">${D[d]}요일 개인 일정</div><div class="f">${c.bz.map((x,i)=>x.day==d?`<label style="grid-column:1/-1"><input type="text" maxlength="40" placeholder="예: 가족 모임, 야근" value="${esc(x.txt||'')}" oninput="bzSet(${i},'txt',this.value,1)" aria-label="${D[d]}요일 개인 일정 내용"></label>`:'').join('')}</div></div>`).join('')+`<p class="mut" style="margin:10px 0 0">직접 고른 운동은 그대로 들어가요. 시간 있는 일정은 날짜 화면에서 추가해요.</p>`:emp('요일을 선택하면 내용을 적을 수 있어요.'));
- const RSTH=h;h=h0;
- const mx=(lab,col,on,hd,al,dis)=>`<div class="mxr" style="--cc:${col}"><span class="mxl"><i style="background:${col}"></i>${lab}</span>${D.map((x,d)=>`<button type="button" class="${on.includes(d)?'on':''}" aria-pressed="${on.includes(d)}" aria-label="${al} ${x}요일" ${dis&&dis(d)?'disabled':''} onclick="${hd(d)}"></button>`).join('')}</div>`,
- MX=`<div class="pmx"><div class="pmh"><b>요일 선택</b><span>칸을 눌러 켜고 끄세요</span></div><div class="mxr mxh"><span></span>${D.map(x=>`<b>${x}</b>`).join('')}</div>`+
-  mx('PT','#2f7d5b',pd,d=>`dayTg('pt',${d},null)`,'PT')+mx('개인 웨이트','#6fae85',wd,d=>`dayTg('wt',${d},null)`,'개인 웨이트')+mx('필라테스','#f2a65a',pdl,d=>`dayTg('pil',${d},null)`,'필라테스')+
-  mx('유산소','#5ea3d8',cdd,d=>`cdTg(${d})`,'유산소',d=>!ud.includes(d))+mx('요가','#8f6fe0',yd,d=>`dayTg('yoga',${d},null)`,'요가',d=>!S.yoga.some(y=>y.day==d))+
-  `<div class="mxsep"></div>`+mx('휴식일','#8e8e8e',rs,d=>`restTg(${d})`,'휴식일')+mx('개인 일정','#c9a227',bzd,d=>`bzTg(${d})`,'개인 일정')+`</div>`;
+ const RSTH=h;h='';
+ const mx=(lab,col,on,hd,al,dis,id)=>{const o=!!id&&!!(UI.pc||{})[id],btns=D.map((x,d)=>`<button type="button" class="${on.includes(d)?'on':''}" aria-pressed="${on.includes(d)}" aria-label="${al} ${x}요일" ${dis&&dis(d)?'disabled':''} onclick="${hd(d)}"></button>`).join('');return `<div class="mxr${o?' open':''}"${id?` data-pc="${id}"`:''} style="--cc:${col}">${id?`<button type="button" class="mxl mxt" aria-expanded="${o}" aria-controls="pd-${id}" onclick="pcTog('${id}')"><i style="background:${col}"></i><span>${lab}</span></button>`:`<span class="mxl"><i style="background:${col}"></i>${lab}</span>`}${btns}</div>${id?`<div class="mxd${o?' open':''}" data-pc="${id}" id="pd-${id}" style="--cc:${col}">${DT[id]||''}</div>`:''}`},
+ MX=`<div class="pmx"><div class="pmh"><b>요일 선택</b><span>칸: 켜고 끄기 · 이름: 상세 설정</span></div><div class="mxr mxh"><span></span>${D.map(x=>`<b>${x}</b>`).join('')}</div>`+
+  mx('PT','#2f7d5b',pd,d=>`dayTg('pt',${d},null)`,'PT',null,'pt')+mx('개인 웨이트','#6fae85',wd,d=>`dayTg('wt',${d},null)`,'개인 웨이트',null,'weight')+mx('필라테스','#f2a65a',pdl,d=>`dayTg('pil',${d},null)`,'필라테스',null,'pilates')+
+  mx('유산소','#5ea3d8',cdd,d=>`cdTg(${d})`,'유산소',d=>!ud.includes(d),'cardio')+mx('요가','#8f6fe0',yd,d=>`dayTg('yoga',${d},null)`,'요가',d=>!S.yoga.some(y=>y.day==d),'yoga')+
+  `<div class="mxsep"></div>`+mx('휴식일','#8e8e8e',rs,d=>`restTg(${d})`,'휴식일')+mx('개인 일정','#c9a227',bzd,d=>`bzTg(${d})`,'개인 일정',null,'rest')+`</div>`;
  const ds=new Set([...pd,...wd,...pdl,...yd]),sess=pd.length+wd.length+pdl.length+yd.length+cda.length,CT=[['PT','#2f7d5b',pd],['개인 웨이트','#6fae85',wd],['필라테스','#f2a65a',pdl],['요가','#8f6fe0',yd],['유산소','#5ea3d8',cdd]];
  WSNH=`<div class="wsn"><div class="wh"><span class="wl">${PIC.cal}${cur==key(mon(new Date()))?'이번 주':'이 주'} 운동 현황</span><span class="wn">${ds.size}일 · ${sess}회 예정</span></div><div class="wsg">${D.map((x,d)=>{const t=CT.filter(z=>z[2].includes(d));return `<div title="${x}요일 ${t.length?t.map(z=>z[0]).join(', '):'운동 없음'}"><b>${x}</b><span class="dts">${(t.length?t.map(z=>z[1]):['#d4d4d4']).map(k=>`<i style="--c:${k}"></i>`).join('')}</span></div>`}).join('')}</div></div>`;if(!top)h+=WSNH;
  h+=`<div class="wgen"><button class="pri" onclick="genNow(false)">일정 생성</button><div class="row"><button onclick="regenAll()">전체 재생성</button><button class="ghost" onclick="genNow(true)">처음부터 새로 생성</button></div><p class="mut">요일을 정한 뒤 “일정 생성”을 누르면 달력에 반영돼요.</p><details class="wsx"><summary>생성 방식 설명</summary><p class="mut">“일정 생성”은 직접 수정·추가·삭제한 일정과 완료 기록을 유지해요. “전체 재생성”은 고정·완료한 일정만 남기고 휴식일 조건에 맞춰 다시 만들어요. “처음부터 새로 생성”은 고정한 일정만 남기고 모두 지우고 다시 만들어요.</p></details></div>`;
- return MX+RSTH+h}
+  return MX+h}
 function exp(){const b=new Blob([JSON.stringify({S,W},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-balance-'+key(new Date())+'.json';a.click()}
 function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.S||!o.W)throw 0;S=o.S;W=o.W;normS();save();R();toast('가져오기 완료')}catch(e){toast('올바른 파일이 아니에요')}};r.readAsText(f)}
 function rst(){if(!confirm('모든 데이터를 삭제하고 기본값으로 되돌릴까요?'))return;localStorage.removeItem(K);S=defS();normS();W={};cur=key(mon(new Date()));msel=key(new Date());mc=new Date(new Date().getFullYear(),new Date().getMonth(),1);generate(cur);R();toast('초기화했어요')}
@@ -1200,7 +1247,7 @@ function mLegT(a){return `<ul class="msm-l lgt">${a.map(x=>`<li><button type="bu
 function mcNav(n){const y=window.scrollY;mnav(n);window.scrollTo(0,y)}
 function lgAll(){const y=window.scrollY;LGT=null;R();window.scrollTo(0,y)}
 function lgSel(t){const y=window.scrollY;LGT=LGT==t?null:t;R();window.scrollTo(0,y)}
-function typeLog(y,m,TL){if(!LGT)return `<p class="mut tlh">위에서 운동 종류를 누르면 그 운동의 기록이 여기에 나와요.</p>`;
+function typeLog(y,m,TL){if(!LGT)return '';
  const n=new Date(y,m+1,0).getDate(),rows=[];let mins=0;
  for(let d=1;d<=n;d++){const k=key(new Date(y,m,d));dayItems(k).filter(i=>i.status=='done'&&i.type==LGT).forEach(i=>{rows.push({k,d,i});if(i.time)mins+=Math.round(durOf(i)*60)})}
  const dur=mins?` · ${mins>=60?Math.floor(mins/60)+'시간':''}${mins%60?(mins>=60?' ':'')+mins%60+'분':''}`:'';
@@ -1210,7 +1257,7 @@ function monthSummary(y,m,s0){const s=s0||mSum(y,m),WC=['#ff385c','#222222','#8a
  TL={pt:'PT',weight:'개인 웨이트',pilates:'필라테스',flying:'플라잉',yoga:'요가',cardio:'유산소'},
  ty=Object.keys(TL).filter(t=>s.tc[t]).map(t=>({k:t,l:TL[t],v:s.tc[t],c:YC[t]})),tt=ty.reduce((a,x)=>a+x.v,0);
  return `<div class="card msm"><div class="msm-h"><b>이달의 운동 요약</b><span>${m+1}월 · 완료 기준</span></div>
-<div class="msm-k"><div><small>운동한 날</small><b>${s.days}<em>일</em></b></div><div><small>주 평균</small><b>${s.avg.toFixed(1)}<em>회</em></b></div><div><small>총 횟수</small><b>${tt}<em>회</em></b></div></div>
+<div class="msm-k"><div><small>운동한 날</small><b>${s.days}<em>일</em></b></div><div><small>주 평균</small><b>${s.avg.toFixed(1)}<em>회</em></b></div><div><small>운동한 날 비율</small><b>${Math.round(s.days/s.n*100)}<em>%</em></b><span>${s.days}/${s.n}일</span></div></div>
 <div class="msm-g"><div class="msm-c"><b>주차별 운동 비율</b>${mDonut(wk,wt,wt?wt+'일':'-','')}${wt?mLeg(wk):'<span class="mut">기록 없음</span>'}</div><div class="msm-c"><b>운동 종류별 횟수</b>${mDonut(ty,tt,tt?tt+'회':'-',tt?'합계':'')}${tt?mLeg(ty):'<span class="mut">기록 없음</span>'}</div></div></div>`}
 const MTL={pt:'PT',weight:'개인 웨이트',pilates:'필라테스',flying:'플라잉',yoga:'요가',cardio:'유산소'};
 function monthCal(y,m,s){const f=(new Date(y,m,1).getDay()+6)%7,n=s.n,tk=key(new Date()),ty=Object.keys(MTL).filter(t=>s.tc[t]).map(t=>({k:t,l:MTL[t],v:s.tc[t],c:YC[t]}));let h=D.map(x=>`<div class="cwd">${x}</div>`).join('')+'<div></div>'.repeat(f);
