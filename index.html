@@ -355,6 +355,33 @@ details.cat2{margin-bottom:12px}
 .mxd .mut{font-size:12px}
 .mxd button.sm{min-height:34px;padding:6px 12px;font-size:12.5px;font-weight:600}
 </style>
+<style>
+.hp2 section.h2sm{padding:12px 0}
+.h2sm .msm-h{justify-content:flex-start;align-items:center;flex-wrap:nowrap;gap:8px}
+.h2sm .msm-h b{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}
+.h2sm .msm-h>span{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.h2sm .msm-h .h2n{margin-left:auto;flex:none}
+</style>
+<style>
+.h2sel h3{font-size:15px}
+.h2tag{font-size:11px;padding:3px 9px}
+.h2p li{padding:9px 4px;gap:8px}
+.h2i b{font-size:14.5px;font-weight:600}
+.h2i small{font-size:12px;margin-top:1px}
+.h2ok{font-size:11px;margin-left:5px}
+.h2tm{font-size:12.5px}
+.xk input{width:22px;height:22px}
+.h2e{font-size:13px}
+.h2add{min-height:40px;font-size:13.5px}
+</style>
+<style>
+.hp2 h3{font-size:15px}
+.h2r{font-size:12px}
+.h2hint{font-size:11px}
+.h2c .wd{font-size:11px}
+.h2c .dn{font-size:14px;width:24px;height:24px;line-height:24px}
+.h2c .rps .rp{font-size:9.5px}
+</style>
 </head><body>
 <header class="top"><button class="logo" onclick="tab='home';R();scrollTo(0,0)" aria-label="첫 화면으로 이동">MY BALANCE</button><span class="ics" id="ics"></span></header>
 <main class="wrap" id="main"></main>
@@ -1223,7 +1250,7 @@ function hWeek(){const t=new Date(),td=key(t),sk=hsel(),w0=hwk(),thisW=w0==key(m
  const list=rows.length?`<ul>${rows.map(r=>{const i=r.it,ex=i&&isEx(i);return `<li class="${i&&i.status=='done'?'dn':''}">${ex?`<label class="xk"><input type="checkbox" ${i.status=='done'?'checked':''} onchange="hDone('${i.id}','${w0}')" aria-label="${esc(r.n)} 완료"></label>`:''}<div class="h2i" role="button" tabindex="0" onclick="hOpen('${r.id}','${sk}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();hOpen('${r.id}','${sk}')}"><b>${i&&i.pin?'📌 ':''}${esc(r.n)}${i&&i.status=='done'?'<span class="h2ok">✓ 완료</span>':''}</b>${sub(i)?`<small>${esc(sub(i))}</small>`:''}</div><span class="h2tm">${esc(r.tm)}</span></li>`}).join('')}</ul>`:'<p class="h2e">이 날은 등록된 일정이 없어요.</p>';
  return `<section><div class="h2t"><h3>${thisW?'이번 주':'주간'} 일정</h3><span class="h2r">날짜를 선택하세요</span></div><div class="h2c7" role="group" aria-label="이 주의 날짜 선택">${cells}</div><p class="h2hint">선택한 날짜는 테두리로 표시 · 일정이 여러 개면 대표 일정과 개수로 표시</p></section>
 <section><div class="h2t h2sel"><h3>${sd.getMonth()+1}월 ${sd.getDate()}일 ${D[sdi]}요일</h3><span class="h2tag${sk==td?' td':''}">${sk==td?'오늘':'선택한 날짜'}</span></div><div class="h2p">${list}<button class="h2add" onclick="hOpen('','${sk}')">+ 일정 추가</button></div></section>
-<section class="h2sm"><div class="h2t"><div><h3>${thisW?'이번 주':'주간'} 요약</h3><div class="h2d">${rg(a)} – ${rg(e)}</div></div><div class="h2n"><button class="h2ar" onclick="hwNav(-1)" aria-label="이전 주">◀</button><button class="h2ar h2th${thisW?' on':''}" onclick="hwToday()" aria-label="이번 주로 이동" title="이번 주">${IC.cal}</button><button class="h2ar" onclick="hwNav(1)" aria-label="다음 주">▶</button></div></div><div class="h2k"><div><b>${exd}일</b><span>운동한 날</span></div><div><b>${rt.dn}회</b><span>완료 횟수</span></div><div><b>${rec}일</b><span>휴식일</span></div></div></section>`}
+<section class="h2sm"><div class="card msm"><div class="msm-h"><b>${thisW?'이번 주':'주간'} 요약</b><span>${rg(a)} – ${rg(e)}</span><div class="h2n"><button class="h2ar" onclick="hwNav(-1)" aria-label="이전 주">◀</button><button class="h2ar h2th${thisW?' on':''}" onclick="hwToday()" aria-label="이번 주로 이동" title="이번 주">${IC.cal}</button><button class="h2ar" onclick="hwNav(1)" aria-label="다음 주">▶</button></div></div><div class="msm-k"><div><small>운동한 날</small><b>${exd}<em>일</em></b></div><div><small>완료 횟수</small><b>${rt.dn}<em>회</em></b></div><div><small>휴식일</small><b>${rec}<em>일</em></b></div></div></div></section>`}
 function vHome(){return `<div class="hp2"><header class="h2h"><div><button class="h2l" onclick="tab='home';R();scrollTo(0,0)">MY BALANCE</button><p>나의 운동과 일상을 균형 있게</p></div><span class="ics">${icsH()}</span></header>${hWeek()}<section class="h2g"><div class="h2m"><button onclick="tab='month';R();scrollTo(0,0)">${IC.cal}<b>월간 달력</b><span>일정 조회 및 추가</span></button><button onclick="tab='log';R();scrollTo(0,0)">${IC.chart}<b>운동 기록</b><span>월별·연간 통계</span></button></div></section></div>`}
 /* 월간 달력 */
 function vMonth(){cur=key(mon(parse(msel)));const y=mc.getFullYear(),m=mc.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,rows=Math.ceil((off+n)/7),td=key(new Date());
