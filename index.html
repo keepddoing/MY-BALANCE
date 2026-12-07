@@ -411,6 +411,21 @@ h3,.hp2 h3,.hwn h3,.cat2b h3,.mcn .mct b,.mch-h b,.tlt b,.wsn .wl,.pmh b,.pcl b,
 .wph .wpt,h1.wpt{font-size:17px;font-weight:700;letter-spacing:-.2px;line-height:1.3}
 .wph{gap:8px}
 </style>
+<style>
+#mcal .tlog .msm-k{margin:8px 0 8px}
+.tla{margin:0 0 8px;font-size:12px;line-height:1.6;color:var(--mut)}
+.tlv{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:1px}
+.tlv.ok{background:#e6f4ec;color:#1f7a4a}
+.tlv.mid{background:#fff3dc;color:#9a6200}
+.tlv.low{background:#fdeaea;color:#b3261e}
+</style>
+<style>
+#mcal .tltop{border-top:1px solid var(--line);margin:12px 0 12px;padding-top:10px}
+#mcal .tlist{margin-top:14px}
+.tla{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0 0 4px;font-size:12px;line-height:1.55;color:var(--mut)}
+.tla .tlv{margin:0 0 3px}
+.tla .tll{display:block}
+</style>
 </head><body>
 <header class="top"><button class="logo" onclick="tab='home';R();scrollTo(0,0)" aria-label="첫 화면으로 이동">MY BALANCE</button><span class="ics" id="ics"></span></header>
 <main class="wrap" id="main"></main>
@@ -1308,11 +1323,23 @@ function mLegT(a){return `<ul class="msm-l lgt">${a.map(x=>`<li><button type="bu
 function mcNav(n){const y=window.scrollY;mnav(n);window.scrollTo(0,y)}
 function lgAll(){const y=window.scrollY;LGT=null;R();window.scrollTo(0,y)}
 function lgSel(t){const y=window.scrollY;LGT=LGT==t?null:t;R();window.scrollTo(0,y)}
-function typeLog(y,m,TL){if(!LGT)return '';
- const n=new Date(y,m+1,0).getDate(),rows=[];let mins=0;
- for(let d=1;d<=n;d++){const k=key(new Date(y,m,d));dayItems(k).filter(i=>i.status=='done'&&i.type==LGT).forEach(i=>{rows.push({k,d,i});if(i.time)mins+=Math.round(durOf(i)*60)})}
+function typeLog(y,m,TL,part){if(!LGT)return '';
+ const n=new Date(y,m+1,0).getDate(),rows=[];let mins=0,allMin=0,pl=0;
+ const now=new Date(),cy=now.getFullYear(),cm=now.getMonth(),el=(y<cy||(y==cy&&m<cm))?n:(y==cy&&m==cm)?now.getDate():0;
+ for(let d=1;d<=n;d++){const k=key(new Date(y,m,d)),its=dayItems(k).filter(i=>i.type==LGT);its.filter(i=>i.status=='done').forEach(i=>{rows.push({k,d,i});if(i.time)mins+=Math.round(durOf(i)*60);allMin+=i.min?+i.min||0:Math.round(durOf(i)*60)});if(d<=el)pl+=its.filter(i=>i.status!='rest').length}
  const dur=mins?` · ${mins>=60?Math.floor(mins/60)+'시간':''}${mins%60?(mins>=60?' ':'')+mins%60+'분':''}`:'';
- return `<div class="tlog"><div class="tlt"><b>${esc(TL[LGT]||tn(LGT))}</b><span>${rows.length}회${dur}</span></div>${rows.length?`<ul>${rows.map(r=>{const w=D[(new Date(y,m,r.d).getDay()+6)%7],nm=ckName(r.i),sub=nm==(TL[LGT]||tn(LGT))?'':nm;return `<li><button type="button" onclick="logPop('${r.k}')"><span class="tld">${m+1}/${r.d}<em>${w}</em></span><span class="tlf">${esc(sub||TL[LGT]||tn(LGT))}</span><span class="tlm">${r.i.time?esc(r.i.time):''}</span></button></li>`}).join('')}</ul>`:'<p class="mut" style="margin:8px 0 0">이 달에는 이 운동의 완료 기록이 없어요.</p>'}</div>`}
+ const REC={pt:[1,2],weight:[2,3],pilates:[1,2],flying:[1,2],yoga:[1,2],cardio:[2,3]}[LGT]||[2,3],lo=REC[0],hi=REC[1],dn=rows.length,wks=Math.max(1,el/7),avg=el?dn/wks:0,wmin=el?Math.round(allMin/wks):0,rate=pl?Math.min(100,Math.round(dn/pl*100)):null;
+ let vc='',vt='',tips=[];
+ if(el&&el<7&&!dn){vt='시작 전';vc='mid';tips=['이번 달 기록이 아직 쌓이는 중이에요.']}
+ else if(el){
+  if(avg<lo*0.7){vt='더 필요';vc='low';tips=[`주 ${lo}회 이상을 권장해요.`,`주 ${Math.max(1,Math.ceil(lo-avg))}회 정도 더 해보세요.`]}
+  else if(avg<lo){vt='조금 부족';vc='mid';tips=['거의 다 왔어요.',`주 ${lo}회를 채우면 좋아요.`]}
+  else if(avg<=hi+0.3){vt='좋아요';vc='ok';tips=['꾸준히 잘 하고 있어요.','지금 페이스를 유지하세요.']}
+  else{vt='충분해요';vc='ok';tips=LGT=='cardio'?['충분히 하고 있어요.','무리하지 않게 유지하세요.']:['충분히 하고 있어요.','근육 회복을 위해 쉬는 날도 챙겨 주세요.']}
+  if(pl>=2&&rate<70)tips.push(`계획 대비 ${rate}%만 했어요.`,'미룬 일정을 다시 잡아 보세요.')}
+ const stat=el?`<div class="msm-k"><div><small>주 평균</small><b>${avg.toFixed(1)}<em>회</em></b></div><div><small>${pl?'계획 달성':'이번 달'}</small><b>${pl?rate:dn}<em>${pl?'%':'회'}</em></b>${pl?`<span>${dn}/${pl}회</span>`:''}</div>${LGT=='cardio'?`<div><small>주 평균 시간</small><b>${wmin}<em>분</em></b></div>`:`<div><small>권장</small><b>${lo==hi?lo:lo+'~'+hi}<em>회/주</em></b></div>`}</div><div class="tla"><span class="tlv ${vc}">${vt}</span>${tips.map(t=>`<span class="tll">${esc(t)}</span>`).join("")}</div>`:'';
+ if(part=='top')return `<div class="tlog tltop"><div class="tlt"><b>${esc(TL[LGT]||tn(LGT))}</b><span>${rows.length}회${dur}</span></div>${stat}</div>`;
+ return `<div class="tlog tlist">${rows.length?`<ul>${rows.map(r=>{const w=D[(new Date(y,m,r.d).getDay()+6)%7],nm=ckName(r.i),sub=nm==(TL[LGT]||tn(LGT))?'':nm;return `<li><button type="button" onclick="logPop('${r.k}')"><span class="tld">${m+1}/${r.d}<em>${w}</em></span><span class="tlf">${esc(sub||TL[LGT]||tn(LGT))}</span><span class="tlm">${r.i.time?esc(r.i.time):''}</span></button></li>`}).join('')}</ul>`:'<p class="mut" style="margin:8px 0 0">이 달에는 이 운동의 완료 기록이 없어요.</p>'}</div>`}
 function monthSummary(y,m,s0){const s=s0||mSum(y,m),WC=['#ff385c','#222222','#8a8a8a','#ffa3b3','#c9c9c9','#5c5c5c'],
  wk=s.wd.map((v,i)=>({l:(i+1)+'주차',v,c:WC[i%WC.length]})),wt=s.days,
  TL={pt:'PT',weight:'개인 웨이트',pilates:'필라테스',flying:'플라잉',yoga:'요가',cardio:'유산소'},
@@ -1327,7 +1354,7 @@ function monthCal(y,m,s){const f=(new Date(y,m,1).getDay()+6)%7,n=s.n,tk=key(new
   const q=c?dayItems(k).filter(i=>i.status=='done'&&i.type==LGT).length:0;
   h+=q?`<button type="button" class="c2 ty a${q>1?2:1}${t}" style="background:${q>1?YC[LGT]:`color-mix(in srgb,${YC[LGT]} 35%,#fff)`}" onclick="logPop('${k}')" aria-label="${m+1}월 ${d}일 ${MTL[LGT]} ${q}회, 상세 기록 보기">${d}</button>`:`<div class="c2${t}" aria-label="${m+1}월 ${d}일 ${MTL[LGT]} 없음">${d}</div>`}
  const lg=LGT?`<li><i style="background:color-mix(in srgb,${YC[LGT]} 35%,#fff)"></i>${MTL[LGT]} 1회</li><li><i style="background:${YC[LGT]}"></i>2회 이상</li>`:`<li><i style="background:#ffd1da"></i>1회</li><li><i style="background:#ff385c"></i>2회 이상</li>`;
- return `<div class="card msm" id="mcal"><div class="mcn"><button type="button" onclick="mcNav(-1)" aria-label="이전 달">◀</button><div class="mct"><b>${y}년 ${m+1}월 운동 기록</b><span>운동한 날 ${s.days}일</span></div><button type="button" onclick="mcNav(1)" aria-label="다음 달">▶</button></div>${ty.length?`<div class="lga"><button type="button" class="lgb${LGT?'':' on'}" aria-pressed="${!LGT}" onclick="lgAll()">전체 보기</button></div>`+mLegT(ty):''}<p class="mut" style="margin:10px 0 10px">${LGT?'선택한 운동을 한 날만 색으로 보여요. 진할수록 그날 횟수가 많아요.':'색이 칠해진 날짜를 누르면 그날의 상세 기록으로 이동해요.'}</p><div class="cal2" role="grid" aria-label="${m+1}월 운동 달력">${h}</div><ul class="msm-l">${lg}<li><i style="box-shadow:inset 0 0 0 2px #222"></i>오늘</li></ul>${ty.length?typeLog(y,m,MTL):''}</div>`}
+ return `<div class="card msm" id="mcal"><div class="mcn"><button type="button" onclick="mcNav(-1)" aria-label="이전 달">◀</button><div class="mct"><b>${y}년 ${m+1}월 운동 기록</b><span>운동한 날 ${s.days}일</span></div><button type="button" onclick="mcNav(1)" aria-label="다음 달">▶</button></div>${ty.length?`<div class="lga"><button type="button" class="lgb${LGT?'':' on'}" aria-pressed="${!LGT}" onclick="lgAll()">전체 보기</button></div>`+mLegT(ty)+typeLog(y,m,MTL,'top'):''}<p class="mut" style="margin:10px 0 10px">${LGT?'선택한 운동을 한 날만 색으로 보여요. 진할수록 그날 횟수가 많아요.':'색이 칠해진 날짜를 누르면 그날의 상세 기록으로 이동해요.'}</p><div class="cal2" role="grid" aria-label="${m+1}월 운동 달력">${h}</div><ul class="msm-l">${lg}<li><i style="box-shadow:inset 0 0 0 2px #222"></i>오늘</li></ul>${ty.length?typeLog(y,m,MTL,'list'):''}</div>`}
 function yrGo(i){mc=new Date(LY,i,1);R();window.scrollTo(0,0)}
 function yearBars(){const M=yearData(LY),vs=M.map(x=>x.ds.size),tot=vs.reduce((a,b)=>a+b,0),act=vs.filter(Boolean).length,mx=Math.max(1,...vs),now=new Date(),cm=now.getFullYear()==LY?now.getMonth():-1,sm=mc.getFullYear()==LY?mc.getMonth():-1,H=80;
  return `<div class="card msm"><div class="bar" style="margin-bottom:8px"><button onclick="lyNav(-1)" aria-label="이전 해">◀</button><b>${LY}년 연간 기록</b><button onclick="lyNav(1)" aria-label="다음 해">▶</button></div>`+(tot?`<p class="mut" style="margin:0;text-align:center">총 <b style="color:var(--primary)">${tot}일</b> 운동 · 월평균 ${(tot/act).toFixed(1)}일</p><div class="yr2" role="list">${vs.map((v,i)=>`<div class="ym2${i==cm?' cur':''}${i==sm?' sel':''}" role="listitem" tabindex="0" onclick="yrGo(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();yrGo(${i})}" aria-label="${i+1}월 ${v}일 운동"><span class="v">${v||''}</span><div class="bw"><div class="b${v?'':' z'}" style="height:${v?Math.max(3,Math.round(v/mx*H)):2}px"></div></div><span class="l">${i+1}월</span></div>`).join('')}</div>`:`<p class="mut" style="margin:12px 0 0;text-align:center">${LY}년에는 아직 운동 기록이 없어요.</p>`)+`</div>`}
