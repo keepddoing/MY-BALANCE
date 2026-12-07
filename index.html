@@ -522,6 +522,11 @@ function gen(c){
    add({day:d,time:tm,type:'cardio',place:cc.place||PLC('cardio'),min:x.min,part:cc.name})})});
  for(let d=0;d<7;d++)if(!I.some(i=>i.day==d)&&!busy.has(d))add({day:d,type:'rest',status:'rest',memo:d==6?'기본 휴식일 · 가벼운 산책 선택':'회복 · 가벼운 산책 선택'});
  return{items:I,msgs:M}}
+/* 주간 설정의 휴식일·개인 일정을 달력 일정에 반영 */
+function condSync(w){const c=w&&w.cond;if(!c)return;bzInit(c);
+ w.items=w.items.filter(i=>!i.cs);
+ (c.bz||[]).forEach(b=>{const m=String(b.txt||'').trim()||'개인 일정';if(w.items.some(i=>i.day==b.day&&i.type=='personal'&&(i.memo||'개인 일정')==m))return;w.items.push({id:uid(),cs:1,status:'todo',day:b.day,time:'',dur:'',type:'personal',part:'',place:'',min:'',memo:m})});
+ [...new Set(c.rest||[])].forEach(d=>{if(w.items.some(i=>i.day==d&&(isEx(i)||i.type=='rest')))return;w.items.push({id:uid(),cs:1,status:'rest',day:d,time:'',dur:'',type:'rest',part:'',place:'',min:'',memo:'휴식일 지정'})})}
 function generate(k,full){const w=wk(k),_pl=plan(w.cond),pd=[...new Set(w.items.filter(i=>i.type=='personal'&&(!i.time||(st0(i)<22&&st0(i)+durOf(i)>17))).map(i=>i.day))],r=gen(Object.assign({},w.cond,{busy:[...new Set([...w.cond.busy,...pd])]})),M=r.msgs;
  const pinA=w.items.filter(i=>i.pin&&isEx(i)),keep=full===true?pinA:full==='all'?w.items.filter(i=>(i.pin&&isEx(i))||i.status=='done'||(i.type=='rest'&&i.u)||i.type=='personal'):w.items.filter(i=>i.u||i.pin||i.status=='done'||i.status=='chg'||(i.status=='rest'&&i.type!='rest'));
  if(full){w.del=[];w.fx={}}const del=w.del||[];
@@ -538,7 +543,7 @@ function generate(k,full){const w=wk(k),_pl=plan(w.cond),pd=[...new Set(w.items.
   M.push(`고정한 일정 ${pk.length}개는 그대로 유지했어요.`)}
  const ku=keep.filter(o=>o.u).length;if(ku)M.push(`직접 수정·추가하신 일정 ${ku}개는 그대로 유지했어요.`);
  if(del.length)M.push('이전에 삭제하신 일정('+del.map(x=>D[x.day]+' '+T[x.type][0]).join(', ')+')은 다시 만들지 않았어요. 되돌리려면 "처음부터 새로 생성"을 누르세요.');
- w.items=[...keep,...gi];w.msgs=M;ppFix(w,M);save()}
+ w.items=[...keep,...gi];condSync(w);w.msgs=M;ppFix(w,M);save()}
 /* ---------- 화면 ---------- */
 const TABS=[['month','월간 달력'],['set','운동 설정'],['yoga','요가 시간표'],['log','운동 기록']];
 function R(){document.getElementById('tabs').innerHTML=TABS.filter(t=>t[0]!='yoga').map(t=>`<button class="${(tab==t[0]||(tab=='yoga'&&t[0]=='set'))?'on':''}" onclick="tab='${t[0]}';R()">${t[1]}</button>`).join('');
@@ -650,11 +655,11 @@ function openSet(){renderSet();const d=document.getElementById('setDlg');if(!d.o
 function wgCard(){const c=wgCfg()||{url:'',token:''};return `<div class="card"><h2>iPhone 위젯 · 기기 간 일정 공유</h2><p class="mut" style="margin:0 0 8px">같은 URL과 토큰을 입력한 기기끼리 일정이 자동으로 공유되고, 위젯에도 반영돼요. (구글 아이디 로그인이 아니라 URL·토큰으로 연결돼요)</p><div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><input id="wgu" type="url" placeholder="웹 앱 URL (https://script.google.com/…)" value="${esc(c.url)}" autocomplete="off" spellcheck="false" style="width:100%"><input id="wgt" type="password" placeholder="토큰 (Apps Script에 넣은 문자열, 8자 이상)" value="${esc(c.token)}" autocomplete="off" style="width:100%"><div class="row"><button class="pri" onclick="wgSaveCfg()">저장하고 동기화 켜기</button><button onclick="wgSync(true)">지금 동기화</button></div><div class="row"><button class="ghost" onclick="wgForcePull()">서버 일정으로 이 기기 바꾸기</button><button class="ghost" onclick="wgForcePush()">이 기기 일정으로 서버 덮어쓰기</button></div></div><p class="mut" id="wgst">${c.url?'체크·일정 변경 시 자동으로 동기화돼요':'설정하지 않으면 동기화되지 않아요'}</p><p class="mut">두 기기에서 동시에 수정하지 마세요. 나중에 저장한 쪽이 반영돼요.</p><div class="row"><button onclick="wgExport()">수동으로 파일 저장</button></div></div>`}
 function bzInit(c){if(!Array.isArray(c.bz))c.bz=(c.busy||[]).map(d=>({day:d,txt:(c.pst&&c.pst[d])||''}))}
 function bzSync(c){c.busy=[...new Set(c.bz.map(b=>b.day))];c.pst={};c.bz.forEach(b=>{if(b.txt)c.pst[b.day]=c.pst[b.day]?c.pst[b.day]+' / '+b.txt:b.txt})}
-function bzAdd(){const c=wk(cur).cond;bzInit(c);const u=new Set(c.bz.map(b=>b.day)),d=[0,1,2,3,4,5,6].find(x=>!u.has(x));c.bz.push({day:d==null?0:d,txt:''});bzSync(c);save();R()}
-function bzSet(i,f,v,q){const c=wk(cur).cond;bzInit(c);const b=c.bz[i];if(!b)return;if(f=='day')b.day=+v;else b.txt=String(v).slice(0,40);bzSync(c);save();if(!q)R()}
-function restTg(d){const c=wk(cur).cond;if(!Array.isArray(c.rest))c.rest=[];tg("rest",d);R()}
-function bzTg(d){const c=wk(cur).cond;bzInit(c);if(c.bz.some(x=>x.day==d))c.bz=c.bz.filter(x=>x.day!=d);else c.bz.push({day:d,txt:""});bzSync(c);save();R()}
-function bzDel(i){const c=wk(cur).cond;bzInit(c);c.bz.splice(i,1);bzSync(c);save();R()}
+function bzAdd(){const c=wk(cur).cond;bzInit(c);const u=new Set(c.bz.map(b=>b.day)),d=[0,1,2,3,4,5,6].find(x=>!u.has(x));c.bz.push({day:d==null?0:d,txt:''});bzSync(c);condSync(wk(cur));save();R()}
+function bzSet(i,f,v,q){const c=wk(cur).cond;bzInit(c);const b=c.bz[i];if(!b)return;if(f=='day')b.day=+v;else b.txt=String(v).slice(0,40);bzSync(c);condSync(wk(cur));save();if(!q)R()}
+function restTg(d){const c=wk(cur).cond;if(!Array.isArray(c.rest))c.rest=[];tg("rest",d);condSync(wk(cur));save();R()}
+function bzTg(d){const c=wk(cur).cond;bzInit(c);if(c.bz.some(x=>x.day==d))c.bz=c.bz.filter(x=>x.day!=d);else c.bz.push({day:d,txt:""});bzSync(c);condSync(wk(cur));save();R()}
+function bzDel(i){const c=wk(cur).cond;bzInit(c);c.bz.splice(i,1);bzSync(c);condSync(wk(cur));save();R()}
 function dayTg(g,d,k){const P=plan(wk(cur).cond),dropCd=()=>{if(!P.pt[d]&&!P.wt.includes(d))delete P.cd[d]};
  if(g=='pt'){if(P.pt[d])delete P.pt[d];else{const t=S.ptd;P.pt[d]={time:t?t.time:'18:00',part:t?t.part:'하체',min:t&&+t.min?+t.min:60}}dropCd()}
  else if(g=='yoga'){if(P.yoga[d]!=null)delete P.yoga[d];else{const y=yDef(d);if(!y)return toast('그 요일에는 요가 수업이 없어요');P.yoga[d]=y.id}}
